@@ -69,6 +69,13 @@ test("FICHE: adresse absente, l'expression renvoie null au lieu d'arrêter le fl
     index: false,
   });
   expect(check("body('A')['clients'][1]['adresse']['ville']")).toMatchObject({ fails: true });
+  // The missing step is safe, but the next one reads a property of null.
+  expect(check("body('A')?['clients']?[1]?['adresse']['ville']")).toEqual({
+    status: "missing",
+    at: "['ville']",
+    fails: true,
+    index: false,
+  });
   expect(check("body('A')?['clients']?[2]")).toMatchObject({ at: "?[2]", index: true });
 });
 

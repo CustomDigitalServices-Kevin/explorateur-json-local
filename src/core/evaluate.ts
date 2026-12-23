@@ -3,7 +3,10 @@ import { findAddress, type Address, type JsonNode, type Segment } from "./model"
 
 export type Check =
   | { status: "found"; address: Address }
-  /** "fails" is true when the missing step has no question mark: the flow stops with an error. */
+  /**
+   * "fails": the missing step, or a later one applied to its null, has no question mark. The flow
+   * stops with an error at that step, given by "at".
+   */
   | { status: "missing"; at: string; fails: boolean; index: boolean }
   | { status: "loop" }
   | { status: "syntax" };
@@ -53,12 +56,13 @@ export function checkExpression(expression: string, root: JsonNode, kind: RootKi
   }
   const path: Segment[] = [];
   let address: Address = [];
-  for (const step of steps) {
+  for (const [position, step] of steps.entries()) {
     path.push(step.segment);
     const next = findAddress(root, path);
     if (!next) {
       const index = typeof step.segment === "number";
-      return { status: "missing", at: step.text, fails: !step.safe, index };
+      const unsafe = steps.slice(position).find((item) => !item.safe);
+      return { status: "missing", at: (unsafe ?? step).text, fails: unsafe !== undefined, index };
     }
     address = next;
   }
