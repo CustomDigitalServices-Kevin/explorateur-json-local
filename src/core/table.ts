@@ -1,0 +1,73 @@
+import { formatJson } from "./format";
+import type { JsonNode, Path } from "./model";
+
+/** Null = the property is absent from this item. A null value is a cell. */
+export type Cell = JsonNode | null;
+/** Wider tables stop here; the count of the others is reported. */
+export const MAX_COLUMNS = 200;
+
+export interface Table {
+  /** Null = the item itself, for items that are not objects. */
+  columns: (string | null)[];
+  omittedColumns: number;
+  /** Cells are missing where the property is absent. Read a row with rowCells. */
+  rows: (JsonNode | undefined)[][];
+}
+
+/** The closest list around the selection, else the closest object. */
+export function tablePath(root: JsonNode, path: Path, node: JsonNode): Path {
+  if (node.kind === "array") return path;
+  const lastIndex = path.map((segment) => typeof segment).lastIndexOf("number");
+  if (lastIndex >= 0) return path.slice(0, lastIndex);
+  return node.kind === "object" || root === node ? path : path.slice(0, -1);
+}
+
+export function buildTable(node: JsonNode): Table {
+  const items = node.kind === "array" ? node.items : [node];
+  const positions = new Map<string | null, number>();
+  const rows = items.map((item) => {
+    const row: (JsonNode | undefined)[] = [];
+    const members = item.kind === "object" ? item.members : [{ key: null, value: item }];
+    for (const { key, value } of members) {
+      const position = positions.get(key) ?? positions.size;
+      positions.set(key, position);
+      if (position < MAX_COLUMNS) row[position] = value;
+    }
+    return row;
+  });
+  const columns = [...positions.keys()].slice(0, MAX_COLUMNS);
+  return { columns, omittedColumns: positions.size - columns.length, rows };
+}
+
+export function rowCells(table: Table, index: number): Cell[] {
+  const row = table.rows[index] ?? [];
+  return table.columns.map((_, position) => row[position] ?? null);
+}
+
+export function cellText(cell: Cell) {
+  if (!cell || cell.kind === "null") return "";
+  return cell.kind === "string" ? cell.value : formatJson(cell, "");
+}
+
+/** A spreadsheet could run a text cell that starts like a formula. */
+function protect(value: string) {
+  return /^[=+\-@\t\r\uff1d\uff0b\uff0d\uff20]/.test(value) ? "'" + value : value;
+}
+
+function field(value: string, separator: string) {
+  return /["\r\n]/.test(value) || value.includes(separator)
+    ? '"' + value.replaceAll('"', '""') + '"'
+    : value;
+}
+
+/** Separated text for a spreadsheet. Numbers keep their original text. */
+export function writeTable(table: Table, separator: string, itemHeader: string) {
+  const header = table.columns.map((name) => field(protect(name ?? itemHeader), separator));
+  const lines = table.rows.map((_, index) =>
+    rowCells(table, index).map((cell) => {
+      const value = cellText(cell);
+      return field(cell?.kind === "number" ? value : protect(value), separator);
+    }),
+  );
+  return [header, ...lines].map((cells) => cells.join(separator)).join("\r\n") + "\r\n";
+}

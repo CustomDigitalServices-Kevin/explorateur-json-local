@@ -1,28 +1,44 @@
 import { useState } from "react";
-import { countCharacters } from "../core/count";
+import { Checker } from "../components/Checker";
+import { Input } from "../components/Input";
+import { Result } from "../components/Result";
+import { Search } from "../components/Search";
+import { SourceFields } from "../components/SourceFields";
+import { Tree } from "../components/Tree";
+import type { Source } from "../core/expression";
 import { useLocale } from "../i18n/context";
-import { CopyButton } from "./CopyButton";
+import "./tool.css";
+import { useDocument } from "./useDocument";
 
 export function Tool() {
   const { t } = useLocale();
-  const [text, setText] = useState("");
-  const count = String(countCharacters(text));
+  const session = useDocument();
+  const [source, setSource] = useState<Source>({ root: "body", action: "HTTP" });
+  const { parsed, selection } = session;
   return (
-    <section>
-      <label>
-        {t.input}
-        <textarea
-          data-testid="input"
-          value={text}
-          onChange={(event) => {
-            setText(event.target.value);
-          }}
-        />
-      </label>
-      <p>
-        {t.count} <output data-testid="count">{count}</output>
-      </p>
-      <CopyButton text={count} testId="copy" />
-    </section>
+    <>
+      <Input session={session} />
+      {parsed && selection && (
+        <div className="explorer">
+          <section aria-labelledby="tree-heading">
+            <h2 id="tree-heading">
+              <span className="step">2</span>
+              {t.tree.heading}
+            </h2>
+            <Search session={session} root={parsed.root} />
+            <Tree session={session} root={parsed.root} />
+            <Checker session={session} root={parsed.root} kind={source.root} />
+          </section>
+          <section aria-labelledby="result-heading">
+            <h2 id="result-heading">
+              <span className="step">3</span>
+              {t.source.heading}
+            </h2>
+            <SourceFields source={source} onChange={setSource} />
+            <Result root={parsed.root} source={source} selection={selection} />
+          </section>
+        </div>
+      )}
+    </>
   );
 }

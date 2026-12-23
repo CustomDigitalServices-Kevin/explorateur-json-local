@@ -1,0 +1,115 @@
+import { useState } from "react";
+import {
+  MAX_EXPRESSION,
+  loopDepth,
+  loopNames,
+  pathExpression,
+  planLoops,
+  type LoopPlan,
+  type Source,
+} from "../core/expression";
+import type { Located } from "../core/model";
+import { fill } from "../i18n/fill";
+import { useLocale } from "../i18n/context";
+import { Code } from "./Code";
+
+function LoopFields({ plan, emptyList }: { plan: LoopPlan; emptyList: boolean }) {
+  const { t } = useLocale();
+  return (
+    <>
+      <Code
+        label={plan.fields.length > 0 || emptyList ? t.loop.item : t.loop.value}
+        text={plan.value}
+        testId="loop-value"
+      />
+      {emptyList && <p className="warning">{t.loop.empty}</p>}
+      {plan.fields.length > 0 && (
+        <>
+          <h4>{t.loop.fields}</h4>
+          <div data-testid="loop-fields">
+            {plan.fields.map(({ key, expression }, index) => (
+              <Code key={key} label={key} text={expression} testId={"field-" + String(index)} />
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+function WithoutLoop({ plan }: { plan: LoopPlan }) {
+  const { t } = useLocale();
+  if (!plan.select || !plan.first) return null;
+  return (
+    <>
+      <h3>{t.loop.without}</h3>
+      <p className="hint">{t.loop.selectNote}</p>
+      <Code label={t.loop.from} text={plan.select.from} testId="select-from" />
+      <Code label={t.loop.map} text={plan.select.map} testId="select-map" />
+      <Code label={t.loop.first} text={plan.first} testId="first" />
+    </>
+  );
+}
+
+function Loops({ source, selection }: { source: Source; selection: Located }) {
+  const { t } = useLocale();
+  const [custom, setCustom] = useState<readonly string[]>([]);
+  const count = loopDepth(selection.path, selection.node);
+  const names = loopNames(custom, t.loop.base, count);
+  const plan = planLoops(source, selection.path, selection.node, names);
+  if (!plan) return null;
+  const { node } = selection;
+  return (
+    <div data-testid="loops">
+      <h3>{count > 1 ? fill(t.loop.headingNested, { count }) : t.loop.heading}</h3>
+      {plan.loops.map(({ name, input }, level) => (
+        <div key={level} className="loop">
+          <label>
+            {count > 1 ? fill(t.loop.name, { level: level + 1 }) : t.loop.nameOne}
+            <input
+              data-testid={"loop-name-" + String(level)}
+              autoComplete="off"
+              placeholder={names[level]}
+              value={custom[level] ?? ""}
+              onChange={(event) => {
+                const next = Array.from({ length: count }, (_, index) => custom[index] ?? "");
+                next[level] = event.target.value;
+                setCustom(next);
+              }}
+            />
+          </label>
+          <Code
+            label={fill(t.loop.input, { name })}
+            text={input}
+            testId={"loop-input-" + String(level)}
+          />
+        </div>
+      ))}
+      <LoopFields plan={plan} emptyList={node.kind === "array" && node.items.length === 0} />
+      <WithoutLoop plan={plan} />
+    </div>
+  );
+}
+
+export function ExpressionView({ source, selection }: { source: Source; selection: Located }) {
+  const { t } = useLocale();
+  const expression = pathExpression(source, selection.path);
+  return (
+    <>
+      <Code label={t.result.path} text={expression} testId="expression" />
+      <p className="hint">{t.result.paste}</p>
+      {expression.length > MAX_EXPRESSION && <p className="warning">{t.result.tooLong}</p>}
+      {selection.node.kind === "null" && (
+        <>
+          <p className="hint">{t.result.nullNote}</p>
+          <Code
+            label={t.result.fallback}
+            text={`coalesce(${expression}, '${t.result.fallbackText}')`}
+            testId="fallback"
+          />
+        </>
+      )}
+      <Loops source={source} selection={selection} />
+    </>
+  );
+}

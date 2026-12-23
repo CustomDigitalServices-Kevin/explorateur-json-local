@@ -1,0 +1,24 @@
+{
+  "@odata.context": "https://api.exemple.fr/v1/$metadata#commandes",
+  "value": [
+    {
+      "id": 9007199254740993,
+      "client": "Boulangerie Martin",
+      "Date d'envoi": "2026-12-18",
+      "adresse": { "rue": "12 rue des Lilas", "ville": "Lyon" },
+      "lignes": [
+        { "article": "Farine T65", "quantité": 25, "prix": 1.1 },
+        { "article": "Levure", "quantité": 4, "prix": 3.5 }
+      ],
+      "remise": null
+    },
+    {
+      "id": 9007199254740995,
+      "client": "Garage du Pont",
+      "Date d'envoi": null,
+      "lignes": [],
+      "remise": 0.05
+    }
+  ],
+  "suivant": null
+}

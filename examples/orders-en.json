@@ -1,0 +1,24 @@
+{
+  "@odata.context": "https://api.example.com/v1/$metadata#orders",
+  "value": [
+    {
+      "id": 9007199254740993,
+      "customer": "Martin Bakery",
+      "Customer's note": "Leave at the back door",
+      "address": { "street": "12 Lilac Street", "city": "Leeds" },
+      "lines": [
+        { "item": "Bread flour", "quantity": 25, "price": 1.1 },
+        { "item": "Yeast", "quantity": 4, "price": 3.5 }
+      ],
+      "discount": null
+    },
+    {
+      "id": 9007199254740995,
+      "customer": "Bridge Garage",
+      "Customer's note": null,
+      "lines": [],
+      "discount": 0.05
+    }
+  ],
+  "next": null
+}
