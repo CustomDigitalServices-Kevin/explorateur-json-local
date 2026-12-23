@@ -10,7 +10,7 @@ L'outil est gratuit et distribué sous [licence MIT](LICENSE).
 2. Cherchez une clé ou une valeur, ou parcourez l'arbre à la souris ou au clavier.
 3. Indiquez le nom de l'action source, puis copiez l'expression, le schéma Parse JSON ou le tableau.
 
-Pour une liste, l'outil prépare l'entrée de chaque « Appliquer à chaque » et les expressions
+Pour une liste, l'outil prépare l'entrée de chaque « Appliquer à chacun » et les expressions
 `items('Nom_de_la_boucle')?['cle']`, y compris pour des listes imbriquées. Pour une seule liste, il
 propose aussi l'action Sélectionner et le premier élément, sans boucle. Il peut enfin suivre une
 expression de votre flux dans l'exemple et montrer l'étape où elle ne trouve rien.

@@ -24,6 +24,13 @@ Il décrit le concepteur, pas le moteur d'exécution. Aucun flux réel n'a été
 | Select : `from`, `item()?['Txt']`, champ Map en mode texte                             | [Exemples d'opérations de données](https://learn.microsoft.com/azure/logic-apps/logic-apps-data-operations-code-samples)         |
 | Forme du schéma Parse JSON (`type`, `properties`)                                      | [Analyser JSON](https://learn.microsoft.com/azure/logic-apps/logic-apps-perform-data-operations#parse-json-action)               |
 
+Libellés français : « Appliquer à chacun » vient de
+[la page de cette action](https://learn.microsoft.com/fr-fr/power-automate/apply-to-each), « Composer »,
+« Sélectionner » et « De » de
+[la page des opérations de données](https://learn.microsoft.com/fr-fr/power-automate/data-operations). Le nom
+français du champ Map n'y figure pas : l'outil garde « Map ». Learn écrit aussi une fois « Appliquer à
+chaque » : le nom de la boucle reste modifiable et doit être celui de votre flux.
+
 ## Prouvé par le code du concepteur Logic Apps seulement
 
 - Seul l'espace est remplacé dans un nom d'action. Les autres caractères restent, et `: # < > % & \ ? /`

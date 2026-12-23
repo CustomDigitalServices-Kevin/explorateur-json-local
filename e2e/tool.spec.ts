@@ -40,7 +40,7 @@ for (const language of ["fr", "en"] as const) {
     const key = KEY[language].replace("'", "''");
     expect(await copied(page, "copy-expression")).toBe(`${root}?['value']?[0]?['${key}']`);
     expect(await copied(page, "copy-loop-input-0")).toBe(`${root}?['value']`);
-    const loop = language === "fr" ? "Appliquer_à_chaque" : "Apply_to_each";
+    const loop = language === "fr" ? "Appliquer_à_chacun" : "Apply_to_each";
     expect(await copied(page, "copy-loop-value")).toBe(`items('${loop}')?['${key}']`);
     expect(await copied(page, "copy-select-map")).toBe(`item()?['${key}']`);
     await accessible(page);
@@ -94,6 +94,8 @@ test("FICHE: adresse absente, liste vide et apostrophe", async ({ page }) => {
   await expect(page.getByTestId("check-result")).toContainText("renvoie null");
   await check.fill("body('HTTP')['value'][1]['adresse']");
   await expect(page.getByTestId("check-result")).toContainText("s'arrêterait");
+  await check.fill("body('HTTP')?['value']?[1]?['adresse']['ville']");
+  await expect(page.getByTestId("check-result")).toContainText("s'arrêterait");
   await check.fill("@{body('HTTP')?['value']?[0]?['Date d''envoi']}");
   await page.getByTestId("check-show").click();
   await expect(page.getByTestId("selected")).toContainText("2026-12-18");
@@ -101,7 +103,7 @@ test("FICHE: adresse absente, liste vide et apostrophe", async ({ page }) => {
   await page.getByTestId("check-show").click();
   await expect(page.getByTestId("loops")).toContainText("La liste est vide");
   await expect(page.getByTestId("loop-input-1")).toHaveText(
-    "items('Appliquer_à_chaque')?['lignes']",
+    "items('Appliquer_à_chacun')?['lignes']",
   );
   await page.getByTestId("loop-name-0").fill("L'ordre");
   await expect(page.getByTestId("loop-input-1")).toHaveText("items('L''ordre')?['lignes']");
@@ -155,6 +157,18 @@ test("opens files, keeps a large one out of the text area and pages long lists",
   await expect(page.getByRole("treeitem", { selected: true })).toBeInViewport();
   await expect(page.getByTestId("expression")).toHaveText("body('HTTP')?[19999]?['nom']");
   expect(JSON.parse(await downloaded(page, "download"))).toEqual(items);
+});
+
+test("opens a dropped file", async ({ page }) => {
+  await openApp(page);
+  const dataTransfer = await page.evaluateHandle(() => {
+    const data = new DataTransfer();
+    data.items.add(new File(['{"ville":"Lyon"}'], "r.json", { type: "application/json" }));
+    return data;
+  });
+  await page.getByTestId("drop").dispatchEvent("dragover", { dataTransfer });
+  await page.getByTestId("drop").dispatchEvent("drop", { dataTransfer });
+  await expect(page.getByRole("treeitem", { name: /^ville/ })).toBeVisible();
 });
 
 test("fits 320 CSS pixels when filled", async ({ page }) => {

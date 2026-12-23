@@ -102,7 +102,7 @@ export const fr = {
     root: "D'où vient ce JSON ?",
     body: "Corps d'une action : body('...')",
     outputs: "Sorties d'une action : outputs('...')?['body']",
-    composed: "Action Message (Compose) : outputs('...')",
+    composed: "Action Composer (Compose) : outputs('...')",
     trigger: "Déclencheur du flux : triggerBody()",
     action: "Nom de l'action dans le flux",
     reference: "Nom utilisé dans les expressions : {name}",
@@ -132,7 +132,7 @@ export const fr = {
   loop: {
     heading: "Pour chaque élément de la liste",
     headingNested: "Pour chaque élément des {count} listes imbriquées",
-    base: "Appliquer à chaque",
+    base: "Appliquer à chacun",
     name: "Nom de la boucle {level}",
     nameOne: "Nom de la boucle",
     input: "Entrée de la boucle « {name} »",
@@ -143,9 +143,9 @@ export const fr = {
       "La liste est vide dans cet exemple : ses propriétés sont inconnues. Collez une réponse qui contient au moins un élément.",
     without: "Sans boucle",
     selectNote:
-      "L'action Sélectionner (Select) renvoie une liste avec cette valeur pour chaque élément. Passez le champ Mapper en mode texte.",
+      "L'action Sélectionner (Select) renvoie une liste avec cette valeur pour chaque élément. Passez le champ Map en mode texte.",
     from: "Champ De (From)",
-    map: "Champ Mapper (Map)",
+    map: "Champ Map",
     first: "Premier élément seulement, ou null si la liste est vide",
   },
   schema: {
