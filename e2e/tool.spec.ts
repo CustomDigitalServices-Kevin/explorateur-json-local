@@ -162,7 +162,16 @@ test("opens files, keeps a large one out of the text area and pages long lists",
   await expect(page.getByRole("treeitem", { name: /^\[100\]/ })).toBeFocused();
   await page.getByTestId("search").fill("client 19999");
   await page.getByTestId("results").getByRole("button").click();
-  await expect(page.getByRole("treeitem", { selected: true })).toBeInViewport();
+  // The tree box scrolls to the row. How far the page itself moves depends on the browser.
+  await expect
+    .poll(() =>
+      page.getByRole("treeitem", { selected: true }).evaluate((row) => {
+        const box = row.closest("[role=tree]")?.getBoundingClientRect();
+        const { top, bottom } = row.getBoundingClientRect();
+        return box !== undefined && top >= box.top && bottom <= box.bottom;
+      }),
+    )
+    .toBe(true);
   await expect(page.getByTestId("expression")).toHaveText("body('HTTP')?[19999]?['nom']");
   expect(JSON.parse(await downloaded(page, "download"))).toEqual(items);
 });
