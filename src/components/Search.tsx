@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { accessors } from "../core/expression";
-import { locate, type JsonNode } from "../core/model";
+import { locate, type Address, type JsonNode } from "../core/model";
 import { rowId } from "../core/tree";
 import { search, type SearchScope } from "../core/search";
 import { fill } from "../i18n/fill";
@@ -9,6 +9,37 @@ import type { DocumentSession } from "../ui/useDocument";
 import { describeNode } from "./describe";
 
 const SCOPES = ["all", "keys", "values"] as const satisfies readonly SearchScope[];
+
+interface ResultsProps {
+  session: DocumentSession;
+  root: JsonNode;
+  results: readonly Address[];
+}
+
+function Results({ session, root, results }: ResultsProps) {
+  const { t } = useLocale();
+  return (
+    <ul className="scroll results" aria-label={t.search.results} data-testid="results">
+      {results.map((address) => {
+        const found = locate(root, address);
+        return (
+          found && (
+            <li key={rowId(address)}>
+              <button
+                onClick={() => {
+                  session.show(address);
+                }}
+              >
+                <span className="code">{accessors(found.path) || t.tree.root}</span>
+                <small>{describeNode(found.node, t)}</small>
+              </button>
+            </li>
+          )
+        );
+      })}
+    </ul>
+  );
+}
 
 export function Search({ session, root }: { session: DocumentSession; root: JsonNode }) {
   const { t } = useLocale();
@@ -52,27 +83,7 @@ export function Search({ session, root }: { session: DocumentSession; root: Json
       <p role="status" className="hint" data-testid="search-status">
         {deferred.trim() && fill(message, { count: results.length })}
       </p>
-      {results.length > 0 && (
-        <ul className="scroll results" aria-label={t.search.results} data-testid="results">
-          {results.map((address) => {
-            const found = locate(root, address);
-            return (
-              found && (
-                <li key={rowId(address)}>
-                  <button
-                    onClick={() => {
-                      session.show(address);
-                    }}
-                  >
-                    <span className="code">{accessors(found.path) || t.tree.root}</span>
-                    <small>{describeNode(found.node, t)}</small>
-                  </button>
-                </li>
-              )
-            );
-          })}
-        </ul>
-      )}
+      {results.length > 0 && <Results session={session} root={root} results={results} />}
     </div>
   );
 }

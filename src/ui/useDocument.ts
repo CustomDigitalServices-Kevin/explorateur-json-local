@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { decodeText } from "../core/decode";
 import { JsonError } from "../core/errors";
-import { limits, locate, type Address } from "../core/model";
+import { limits, locate, type Address, type JsonNode } from "../core/model";
 import { normalizeInput, parseJsonInSlices, type ParsedJson } from "../core/parse";
 import { initialTree, reveal, setOpen, type TreeState } from "../core/tree";
 
@@ -50,6 +50,14 @@ async function readFile(file: File) {
   return decodeText(new Uint8Array(buffer));
 }
 
+/** An edit can remove the selected value: fall back to the root. */
+function useSelection(root: JsonNode | null, address: Address) {
+  return useMemo(
+    () => root && (locate(root, address) ?? { node: root, path: [], hidden: false }),
+    [root, address],
+  );
+}
+
 export function useDocument() {
   const [text, setText] = useState("");
   const [fileError, setFileError] = useState<JsonError | null>(null);
@@ -57,11 +65,7 @@ export function useDocument() {
   const [address, setAddress] = useState<Address>([]);
   const outcome = useParsed(text);
   const root = outcome.parsed?.root ?? null;
-  // An edit can remove the selected value: fall back to the root.
-  const selection = useMemo(
-    () => root && (locate(root, address) ?? { node: root, path: [], hidden: false }),
-    [root, address],
-  );
+  const selection = useSelection(root, address);
 
   function edit(next: string) {
     setFileError(null);
