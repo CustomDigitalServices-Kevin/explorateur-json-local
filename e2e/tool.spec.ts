@@ -92,6 +92,8 @@ test("FICHE: adresse absente, liste vide et apostrophe", async ({ page }) => {
   const check = page.getByTestId("check");
   await check.fill("body('HTTP')?['value']?[1]?['adresse']?['ville']");
   await expect(page.getByTestId("check-result")).toContainText("renvoie null");
+  await check.fill("body('HTTP')?['value']?['adresse']");
+  await expect(page.getByTestId("check-result")).toContainText("pas prouvé");
   await check.fill("outputs('HTTP')?['body/value']");
   await expect(page.getByTestId("check-result")).toContainText("La valeur existe");
   await check.fill("body('HTTP')['value'][1]['adresse']");

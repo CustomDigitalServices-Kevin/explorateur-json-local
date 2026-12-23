@@ -91,6 +91,8 @@ export const fr = {
       "Rien à l'étape {at} dans cet exemple. Avec le point d'interrogation, l'expression renvoie null et le flux continue.",
     missingIndex:
       "La liste n'a pas d'élément à l'étape {at} dans cet exemple. Vérifiez d'abord que la liste n'est pas vide avec empty().",
+    unproven:
+      "L'étape {at} lit une propriété sur une liste ou un texte, ou un numéro sur un objet. Le résultat n'est pas prouvé : Microsoft ne le décrit pas. Essayez l'expression dans un flux. Pour une liste, indiquez d'abord l'élément, par exemple ?[0].",
     fails:
       "Rien à l'étape {at} dans cet exemple, et cette étape n'a pas de point d'interrogation : le flux s'arrêterait en erreur. Ajoutez ? avant le crochet.",
     loop: "Une expression de boucle dépend de l'élément en cours. Vérifiez plutôt un chemin complet.",

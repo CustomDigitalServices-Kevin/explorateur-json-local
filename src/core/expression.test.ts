@@ -177,6 +177,21 @@ test("reads the body/property form of the designer", () => {
   expect(check("outputs('X')['body/z']")).toMatchObject({ at: "['body/z']", fails: true });
 });
 
+test("does not promise a result for a property read on a list or a text", () => {
+  const { root } = parseJson('{"value":[{"name":"a"}],"text":"t","none":null,"o":{}}');
+  const check = (path: string) => checkExpression("body('X')" + path, root, "body");
+  for (const [path, at] of [
+    ["?['value']?['name']", "?['name']"],
+    ["?['text']?['name']", "?['name']"],
+    ["?['o']?[0]", "?[0]"],
+  ] as const) {
+    expect(check(path)).toEqual({ status: "unproven", at });
+  }
+  expect(check("?['none']?['name']").status).toBe("missing");
+  expect(check("?['value']?[4]")).toMatchObject({ status: "missing", index: true });
+  expect(check("?['value']['name']")).toMatchObject({ status: "missing", fails: true });
+});
+
 test("tells a hidden duplicate from the value the flow reads", () => {
   const { root } = parseJson('{"a":{"x":1},"a":{"x":2}}');
   expect(findAddress(root, ["a", "x"])).toEqual([1, 0]);

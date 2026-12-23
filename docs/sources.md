@@ -63,5 +63,6 @@ chaque » : le nom de la boucle reste modifiable et doit être celui de votre fl
 
 Expressions, `?`, `items()`, `first()`, `coalesce()`, Select and the limits come from Microsoft Learn.
 Doubling an apostrophe and the refused characters in action names come from the Logic Apps designer
-source code. Not proven: type lists in Parse JSON at run time, `?[0]` on an empty list, repeated keys
-and very large numbers inside a flow. No real flow was run.
+source code. Not proven: type lists in Parse JSON at run time, `?[0]` on an empty list, a property read
+on a list or a text, several levels in one step such as `body/a/b`, repeated keys and very large numbers
+inside a flow. No real flow was run.

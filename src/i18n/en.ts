@@ -90,6 +90,8 @@ export const en: Dictionary<typeof fr> = {
       "Nothing at step {at} in this sample. With the question mark, the expression returns null and the flow goes on.",
     missingIndex:
       "The list has no item at step {at} in this sample. First check that the list is not empty with empty().",
+    unproven:
+      "Step {at} reads a property on a list or a text, or a number on an object. The result is not proven: Microsoft does not describe it. Try the expression in a flow. For a list, name the item first, for example ?[0].",
     fails:
       "Nothing at step {at} in this sample, and this step has no question mark: the flow would stop with an error. Add ? before the bracket.",
     loop: "A loop expression depends on the current item. Check a full path instead.",
