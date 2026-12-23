@@ -18,7 +18,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   use: { baseURL, trace: "retain-on-failure" },
   projects: engines.flatMap((browserName) =>
-    [390, 820, 1440].map((width) => ({
+    [390, 820, 1280, 1440].map((width) => ({
       name: browserName + "-" + String(width),
       use: { browserName, viewport: { width, height: 900 } },
     })),
