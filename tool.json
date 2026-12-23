@@ -1,0 +1,9 @@
+{
+  "slug": "explorateur-json",
+  "repo": "explorateur-json-local",
+  "port": 4181,
+  "name": {
+    "fr": "Explorateur JSON pour Power Automate",
+    "en": "JSON Explorer for Power Automate"
+  }
+}
