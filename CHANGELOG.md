@@ -6,6 +6,7 @@
 - Arbre au clavier, recherche par clé ou valeur, documents jusqu'à 10 Mio.
 - Expressions Power Automate, boucles imbriquées, action Sélectionner, schéma Parse JSON et tableau.
 - Vérification d'une expression sur l'exemple.
+- Sur téléphone, chaque ligne du tableau s'affiche en carte, sans défilement horizontal.
 
 ## English
 
@@ -13,3 +14,4 @@
 - Keyboard tree, search by key or value, documents up to 10 MiB.
 - Power Automate expressions, nested loops, Select action, Parse JSON schema and table.
 - Check of an expression against the sample.
+- On a phone, each table row is shown as a card, with no sideways scrolling.

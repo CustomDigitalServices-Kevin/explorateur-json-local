@@ -183,6 +183,61 @@ test("fits 320 CSS pixels when filled", async ({ page }) => {
   }
 });
 
+for (const width of [390, 320]) {
+  test(`stacks each table row as a card at ${String(width)} CSS pixels`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openApp(page);
+    await page.getByTestId("example").click();
+    await page.getByTestId("view-table").click();
+    const table = page.getByTestId("table");
+    const region = page.getByRole("region", { name: "2 lignes, 6 colonnes" });
+    const sideways = () => region.evaluate((box) => box.scrollWidth - box.clientWidth);
+    expect(await sideways()).toBeLessThanOrEqual(0);
+    // Every value keeps its column name, and the header stays available to screen readers.
+    const names = ["id", "client", "Date d'envoi", "adresse", "lignes", "remise"];
+    await expect(table.getByRole("columnheader")).toHaveText(names);
+    const labels = await table
+      .getByRole("row")
+      .nth(1)
+      .getByRole("cell")
+      .evaluateAll((cells) =>
+        cells.map((cell) => getComputedStyle(cell, "::before").content.slice(1, -1)),
+      );
+    expect(labels).toEqual(names);
+    await expect(table.locator(".absent")).toHaveCount(1);
+    await region.focus();
+    await expect(region).toBeFocused();
+    await accessible(page);
+    await fits(page);
+
+    // Long names, values and numbers wrap. A list of plain values has no property name.
+    const long = "x".repeat(120);
+    const wide = [{ [long]: long, n: 1, o: { a: long } }];
+    await page
+      .getByTestId("input")
+      .fill(JSON.stringify(wide).replace(":1,", `:${"9".repeat(80)},`));
+    const wideRegion = page.getByRole("region", { name: "1 lignes, 3 colonnes" });
+    await expect(wideRegion).toBeVisible();
+    expect(
+      await wideRegion.evaluate((box) => box.scrollWidth - box.clientWidth),
+    ).toBeLessThanOrEqual(0);
+    await page.getByTestId("input").fill("[1, 2]");
+    await expect(table.locator("tbody td").first()).toHaveAttribute("data-label", "valeur");
+  });
+}
+
+test("keeps the columns side by side on a wide screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openApp(page);
+  await page.getByTestId("example").click();
+  await page.getByTestId("view-table").click();
+  const cells = page.getByTestId("table").locator("tbody tr").first().locator("td");
+  const tops = await cells.evaluateAll((all) =>
+    all.map((cell) => cell.getBoundingClientRect().top),
+  );
+  expect(new Set(tops).size).toBe(1);
+});
+
 test("takes a screenshot of the filled state", async ({ page }) => {
   await openApp(page);
   await page.getByTestId("example").click();

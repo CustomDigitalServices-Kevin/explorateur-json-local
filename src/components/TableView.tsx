@@ -28,7 +28,7 @@ function Grid({ table }: { table: Table }) {
   });
   return (
     <div className="scroll" role="region" aria-label={caption} tabIndex={0}>
-      <table data-testid="table">
+      <table className="cards" data-testid="table">
         <caption>{caption}</caption>
         <thead>
           <tr>
@@ -45,8 +45,14 @@ function Grid({ table }: { table: Table }) {
               {rowCells(table, index)
                 .slice(0, SHOWN_COLUMNS)
                 .map((cell, column) => (
-                  <td key={column} className={cell?.kind}>
-                    <CellContent cell={cell} />
+                  <td
+                    key={column}
+                    className={cell?.kind}
+                    data-label={columns[column] ?? t.table.item}
+                  >
+                    <span>
+                      <CellContent cell={cell} />
+                    </span>
                   </td>
                 ))}
             </tr>
