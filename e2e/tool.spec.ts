@@ -144,8 +144,12 @@ test("opens files, keeps a large one out of the text area and pages long lists",
     mimeType: "application/json",
     buffer: Buffer.from(text),
   });
+  await page.getByTestId("input").fill('{"ville":"Lyon"}');
+  await expect(page.getByRole("treeitem", { name: /^ville/ })).toBeVisible();
   await page.getByTestId("file").setInputFiles(file(Buffer.from([0x22, 0xe9, 0x22])));
   await expect(page.getByTestId("error")).toContainText("UTF-8");
+  // A refused file leaves the pasted text alone.
+  await expect(page.getByTestId("input")).toHaveValue('{"ville":"Lyon"}');
   const items = Array.from({ length: 20_000 }, (_, id) => ({ id, nom: "Client " + String(id) }));
   await page.getByTestId("file").setInputFiles(file(JSON.stringify(items)));
   await expect(page.getByTestId("large")).toBeVisible();

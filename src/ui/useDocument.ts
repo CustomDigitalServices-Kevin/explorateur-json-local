@@ -79,7 +79,6 @@ export function useDocument() {
   function openFile(file: File) {
     readFile(file).then(load, (error: unknown) => {
       if (!(error instanceof JsonError)) throw error;
-      load("");
       setFileError(error);
     });
   }
