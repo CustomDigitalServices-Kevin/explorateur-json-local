@@ -12,6 +12,7 @@ Il décrit le concepteur, pas le moteur d'exécution. Aucun flux réel n'a été
 | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `body('Action')` est le raccourci de `actions('Action').outputs.body`                  | [Fonctions d'expression, body](https://learn.microsoft.com/azure/logic-apps/expression-functions-reference#body)                 |
 | `outputs('Action')` renvoie toutes les sorties, d'où `?['body']`                       | [outputs](https://learn.microsoft.com/azure/logic-apps/expression-functions-reference#outputs)                                   |
+| `outputs('Action')?['body/title']`, propriété du corps en une seule étape              | [Codes d'erreur](https://learn.microsoft.com/power-automate/error-reference#runtime-expression-errors)                           |
 | `triggerBody()` ne prend pas de nom                                                    | [triggerBody](https://learn.microsoft.com/azure/logic-apps/expression-functions-reference#triggerBody)                           |
 | `items('Boucle')` : élément en cours de la boucle nommée ; `item()` : action en cours  | [items, item](https://learn.microsoft.com/azure/logic-apps/expression-functions-reference#items)                                 |
 | `?` renvoie null si le parent est null ou si la propriété manque                       | [Opérateurs](https://learn.microsoft.com/azure/logic-apps/workflow-definition-language-schema#operators)                         |
@@ -52,6 +53,9 @@ chaque » : le nom de la boucle reste modifiable et doit être celui de votre fl
   L'acceptation à l'exécution ne vient que de la communauté
   ([exemple](https://manueltgomes.com/microsoft/power-platform/powerautomate/how-to-solve-the-invalid-type-error/)).
 - `?[0]` sur une liste vide : Learn ne donne pas le résultat. L'outil propose donc `empty()` et `first()`.
+- Une propriété lue avec `?` sur une liste ou un texte (`?['value']?['name']`), ou un numéro sur un objet :
+  Learn ne décrit que le parent null et la propriété absente. L'outil le dit et demande un essai dans un flux.
+- Plusieurs niveaux dans une même étape (`?['body/a/b']`) : Learn n'en montre qu'un.
 - La valeur retenue par Power Automate quand une clé est en double.
 - La précision des grands nombres dans un flux.
 

@@ -158,12 +158,23 @@ test("checks expressions pasted from a flow", () => {
   const status = (text: string) => checkExpression(text, root, "body").status;
   expect(status("@{body('X')?['a']}")).toBe("found");
   expect(status("@triggerOutputs()?['body']?['a']")).toBe("found");
-  expect(status("outputs('X')?['body/a']")).toBe("syntax");
+  expect(status("outputs('X')?['other/a']")).toBe("syntax");
   expect(status("outputs('X')")).toBe("syntax");
   expect(status("items('Boucle')?['a']")).toBe("loop");
   expect(status("item()?['a']")).toBe("loop");
   expect(status("body('X')?['a'")).toBe("syntax");
   expect(status("concat('a')")).toBe("syntax");
+});
+
+test("reads the body/property form of the designer", () => {
+  const { root } = parseJson('{"a":{"b":[7]},"c/d":1}');
+  const check = (text: string) => checkExpression(text, root, "outputs");
+  expect(check("outputs('X')?['body/a']")).toEqual({ status: "found", address: [0] });
+  expect(check("outputs('X')?['body/a/b']?[0]")).toEqual({ status: "found", address: [0, 0, 0] });
+  expect(check("triggerOutputs()?['body/a']").status).toBe("found");
+  expect(check("outputs('X')?['body/c/d']")).toEqual({ status: "found", address: [1] });
+  expect(check("outputs('X')?['body/z']")).toMatchObject({ at: "?['body/z']", fails: false });
+  expect(check("outputs('X')['body/z']")).toMatchObject({ at: "['body/z']", fails: true });
 });
 
 test("tells a hidden duplicate from the value the flow reads", () => {

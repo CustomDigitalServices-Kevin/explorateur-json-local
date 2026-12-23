@@ -95,7 +95,7 @@ export const fr = {
       "Rien à l'étape {at} dans cet exemple, et cette étape n'a pas de point d'interrogation : le flux s'arrêterait en erreur. Ajoutez ? avant le crochet.",
     loop: "Une expression de boucle dépend de l'élément en cours. Vérifiez plutôt un chemin complet.",
     syntax:
-      "Expression non reconnue. L'outil vérifie les chemins qui partent de body('...'), outputs('...')?['body'], triggerBody() ou triggerOutputs()?['body'].",
+      "Expression non reconnue. L'outil vérifie les chemins qui partent de body('...'), outputs('...')?['body'] ou ?['body/...'], triggerBody() ou triggerOutputs()?['body'].",
   },
   source: {
     heading: "Copier pour le flux",

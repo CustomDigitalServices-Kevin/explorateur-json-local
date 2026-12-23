@@ -94,7 +94,7 @@ export const en: Dictionary<typeof fr> = {
       "Nothing at step {at} in this sample, and this step has no question mark: the flow would stop with an error. Add ? before the bracket.",
     loop: "A loop expression depends on the current item. Check a full path instead.",
     syntax:
-      "Expression not recognized. The tool checks paths that start with body('...'), outputs('...')?['body'], triggerBody() or triggerOutputs()?['body'].",
+      "Expression not recognized. The tool checks paths that start with body('...'), outputs('...')?['body'] or ?['body/...'], triggerBody() or triggerOutputs()?['body'].",
   },
   source: {
     heading: "Copy for the flow",

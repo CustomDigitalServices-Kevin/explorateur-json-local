@@ -42,17 +42,27 @@ function unwrap(expression: string) {
   return text.startsWith("@") ? text.slice(1) : text;
 }
 
+/** The steps under the body. The designer also writes "body/value" in a single step. */
+function underBody([first, ...rest]: Step[], root: JsonNode): Step[] | null {
+  if (first?.segment === "body") return rest;
+  if (typeof first?.segment !== "string" || !first.segment.startsWith("body/")) return null;
+  const name = first.segment.slice("body/".length);
+  const names = findAddress(root, [name]) ? [name] : name.split("/");
+  return [...names.map((segment) => ({ ...first, segment })), ...rest];
+}
+
 /** Follows a path expression in the sample. The action name is not compared. */
 export function checkExpression(expression: string, root: JsonNode, kind: RootKind): Check {
   const text = unwrap(expression);
   if (/^items?\(/.test(text)) return { status: "loop" };
   const source = ROOT.exec(text)?.[0];
-  const steps = source === undefined ? null : readSteps(text.slice(source.length));
+  let steps = source === undefined ? null : readSteps(text.slice(source.length));
   if (source === undefined || !steps) return { status: "syntax" };
   const wholeOutput = source.startsWith("outputs(") && kind !== "composed";
   if (wholeOutput || source.startsWith("triggerOutputs(")) {
     // The sample is the body: headers and status code are not in it.
-    if (steps.shift()?.segment !== "body") return { status: "syntax" };
+    steps = underBody(steps, root);
+    if (!steps) return { status: "syntax" };
   }
   const path: Segment[] = [];
   let address: Address = [];
