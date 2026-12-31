@@ -1,0 +1,493 @@
+{
+  "engine": "Microsoft.Azure.Functions.ExtensionBundle.Workflows 1.200.12, 2026-12-31",
+  "body": {
+    "value": [
+      {
+        "n": 1,
+        "Ville": "Lyon"
+      },
+      {
+        "n": 2
+      }
+    ],
+    "o": {
+      "p": {
+        "q": 5
+      }
+    },
+    "n": null,
+    "t": "txt",
+    "a/b": {
+      "c": 7
+    },
+    "r": {
+      "s/t": 8
+    },
+    "m": {
+      "": 9
+    },
+    "e": {},
+    "vide": [],
+    "Id": 10,
+    "ID": 11,
+    "it's": 12,
+    "a.b": 13,
+    "@type": 14,
+    "ıkm": 15,
+    "É": 16,
+    "ß": 17
+  },
+  "cases": [
+    {
+      "expression": "outputs('H')?['body/value/0/n']",
+      "value": null
+    },
+    {
+      "expression": "outputs('H')?['body/value/n']",
+      "value": null
+    },
+    {
+      "expression": "outputs('H')?['body/o/p/q']",
+      "value": 5
+    },
+    {
+      "expression": "outputs('H')?['BODY/O/P/Q']",
+      "value": 5
+    },
+    {
+      "expression": "body('H')?['o/P']",
+      "value": {
+        "q": 5
+      }
+    },
+    {
+      "expression": "body('H')?['o/z']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['o/z/y']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['z/y']",
+      "value": null
+    },
+    {
+      "expression": "body('H')['o/p']",
+      "value": {
+        "q": 5
+      }
+    },
+    {
+      "expression": "body('H')['o/z']",
+      "error": true
+    },
+    {
+      "expression": "body('H')['z/y']",
+      "error": true
+    },
+    {
+      "expression": "body('H')?['n/x']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['t/x']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['value/0']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['a/b/c']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['r/s/t']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['A/B']",
+      "value": {
+        "c": 7
+      }
+    },
+    {
+      "expression": "body('H')?['m/']",
+      "value": 9
+    },
+    {
+      "expression": "body('H')?['o//p']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['/o']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['o/']",
+      "value": null
+    },
+    {
+      "expression": "outputs('H')?['body/a/b']",
+      "value": null
+    },
+    {
+      "expression": "outputs('H')?['body/a/b/c']",
+      "value": null
+    },
+    {
+      "expression": "outputs('H')?['body/r/s/t']",
+      "value": null
+    },
+    {
+      "expression": "outputs('H')?['headers/X-A']",
+      "value": "1"
+    },
+    {
+      "expression": "body('H')?['n/']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['e/']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?[ 'o' ]?['p']",
+      "value": {
+        "q": 5
+      }
+    },
+    {
+      "expression": "body('H')?.o?.p",
+      "value": {
+        "q": 5
+      }
+    },
+    {
+      "expression": "body('H').o.p",
+      "value": {
+        "q": 5
+      }
+    },
+    {
+      "expression": "body('H')?['value'][0]['n']",
+      "value": 1
+    },
+    {
+      "expression": "body('H')?['value']?['0']",
+      "error": true
+    },
+    {
+      "expression": "body('H')?['value'][9]",
+      "error": true
+    },
+    {
+      "expression": "body('H')?['value'][9]['n']",
+      "error": true
+    },
+    {
+      "expression": "body('H')?['value']?[9]['n']",
+      "error": true
+    },
+    {
+      "expression": "body('H')?['n']['x']",
+      "error": true
+    },
+    {
+      "expression": "body('H')?['n'][0]",
+      "error": true
+    },
+    {
+      "expression": "body('H')?['n']?[0]",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['t']?[0]",
+      "error": true
+    },
+    {
+      "expression": "body('H')['O']",
+      "value": {
+        "p": {
+          "q": 5
+        }
+      }
+    },
+    {
+      "expression": "Body('h')?['o']",
+      "value": {
+        "p": {
+          "q": 5
+        }
+      }
+    },
+    {
+      "expression": "outputs('H')?['body']['o']",
+      "value": {
+        "p": {
+          "q": 5
+        }
+      }
+    },
+    {
+      "expression": "body('H')?['value']?[00]",
+      "value": {
+        "n": 1,
+        "Ville": "Lyon"
+      }
+    },
+    {
+      "expression": "body( 'H' )?['o']",
+      "value": {
+        "p": {
+          "q": 5
+        }
+      }
+    },
+    {
+      "expression": "outputs('H')['body/n/x']",
+      "error": true
+    },
+    {
+      "expression": "outputs('H')?['body/n/x']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['value']?['Ville']",
+      "error": true
+    },
+    {
+      "expression": "body('H')?['value']['Ville']",
+      "error": true
+    },
+    {
+      "expression": "body('H')?['t']?['x']",
+      "error": true
+    },
+    {
+      "expression": "body('H')?['t']['x']",
+      "error": true
+    },
+    {
+      "expression": "body('H')?['o']?[0]",
+      "error": true
+    },
+    {
+      "expression": "body('H')?['o'][0]",
+      "error": true
+    },
+    {
+      "expression": "body('H')?['value']?[0]?['ville']",
+      "value": "Lyon"
+    },
+    {
+      "expression": "body('H')?['value']?[1]?['Ville']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['value']?[1]['Ville']",
+      "error": true
+    },
+    {
+      "expression": "body('H')?['value']?[1]?['Ville']?['x']?[3]",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['value']?[1]?['Ville']['x']",
+      "error": true
+    },
+    {
+      "expression": "body('H')?['vide']?[0]",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['vide'][0]",
+      "error": true
+    },
+    {
+      "expression": "body('H')?['vide']?[0]?['x']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['id']",
+      "value": 10
+    },
+    {
+      "expression": "body('H')?['ID']",
+      "value": 11
+    },
+    {
+      "expression": "body('H')?['iD']",
+      "value": 10
+    },
+    {
+      "expression": "body('H')?['it''s']",
+      "value": 12
+    },
+    {
+      "expression": "body('H')?['a.b']",
+      "value": 13
+    },
+    {
+      "expression": "body('H')?['@type']",
+      "value": 14
+    },
+    {
+      "expression": "triggerBody()?['O']?['P']",
+      "value": {
+        "q": 5
+      }
+    },
+    {
+      "expression": "triggerOutputs()?['body/o/p']",
+      "value": {
+        "q": 5
+      }
+    },
+    {
+      "expression": "triggerOutputs()?['body']?['value']?[1]?['n']",
+      "value": 2
+    },
+    {
+      "expression": "body('H')",
+      "value": {
+        "value": [
+          {
+            "n": 1,
+            "Ville": "Lyon"
+          },
+          {
+            "n": 2
+          }
+        ],
+        "o": {
+          "p": {
+            "q": 5
+          }
+        },
+        "n": null,
+        "t": "txt",
+        "a/b": {
+          "c": 7
+        },
+        "r": {
+          "s/t": 8
+        },
+        "m": {
+          "": 9
+        },
+        "e": {},
+        "vide": [],
+        "Id": 10,
+        "ID": 11,
+        "it's": 12,
+        "a.b": 13,
+        "@type": 14,
+        "ıkm": 15,
+        "É": 16,
+        "ß": 17
+      }
+    },
+    {
+      "expression": "outputs('H')?['body']",
+      "value": {
+        "value": [
+          {
+            "n": 1,
+            "Ville": "Lyon"
+          },
+          {
+            "n": 2
+          }
+        ],
+        "o": {
+          "p": {
+            "q": 5
+          }
+        },
+        "n": null,
+        "t": "txt",
+        "a/b": {
+          "c": 7
+        },
+        "r": {
+          "s/t": 8
+        },
+        "m": {
+          "": 9
+        },
+        "e": {},
+        "vide": [],
+        "Id": 10,
+        "ID": 11,
+        "it's": 12,
+        "a.b": 13,
+        "@type": 14,
+        "ıkm": 15,
+        "É": 16,
+        "ß": 17
+      }
+    },
+    {
+      "expression": "body('H')?.value?[0]?.Ville",
+      "value": "Lyon"
+    },
+    {
+      "expression": "body('H')?.value?[0].absent",
+      "error": true
+    },
+    {
+      "expression": "body('H')?.o?.p?.z",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['@{x}']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['z']?['a']['b']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['n']?['a']['b']['c']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['n']?[0]['b']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['vide']?[0]['b']",
+      "error": true
+    },
+    {
+      "expression": "body('H')?['vide']?[0]?['a']['b']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['z']?['a/q']['b']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?.z?.a.b",
+      "value": null
+    },
+    {
+      "expression": "body('H')?.z.a?.b",
+      "error": true
+    },
+    {
+      "expression": "body('H')?['IKM']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['é']",
+      "value": 16
+    },
+    {
+      "expression": "body('H')?['SS']",
+      "value": null
+    }
+  ]
+}

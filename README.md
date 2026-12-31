@@ -13,7 +13,8 @@ L'outil est gratuit et distribué sous [licence MIT](LICENSE).
 Pour une liste, l'outil prépare l'entrée de chaque « Appliquer à chacun » et les expressions
 `items('Nom_de_la_boucle')?['cle']`, y compris pour des listes imbriquées. Pour une seule liste, il
 propose aussi l'action Sélectionner et le premier élément, sans boucle. Il peut enfin suivre une
-expression de votre flux dans l'exemple et montrer l'étape où elle ne trouve rien.
+expression de votre flux dans l'exemple et montrer l'étape où elle ne trouve rien ou arrête le flux. Un texte
+qui contient du JSON donne l'expression `json(...)` qui le lit.
 
 ### Confidentialité
 
@@ -29,11 +30,12 @@ l'interface dans `localStorage`. La politique de sécurité de la page bloque to
 - Au-delà de 200 000 caractères, le texte n'est plus modifiable dans la page.
 - Les nombres gardent leur texte d'origine dans l'arbre, la mise en forme et les exports. Excel arrondit
   tout de même un nombre de plus de 15 chiffres quand il ouvre le CSV.
-- Le schéma décrit l'exemple fourni. Un cas absent de l'exemple peut faire échouer Parse JSON.
+- Le schéma décrit l'exemple fourni. Le schéma tolérant accepte aussi null, les propriétés absentes et les
+  décimaux, mais une valeur qui change de type fait échouer Parse JSON.
 - Le tableau garde 200 colonnes au plus. Dans la copie et le CSV, une propriété absente et une valeur
   null donnent une cellule vide, et un texte qui ressemble à une formule reçoit une apostrophe.
-- Les syntaxes viennent de la documentation Microsoft et du code du concepteur Logic Apps. Elles n'ont pas
-  été exécutées dans un flux réel. [Le détail des sources](docs/sources.md) dit ce qui reste non prouvé.
+- Les expressions ont été évaluées avec le moteur Logic Apps de Microsoft exécuté en local, pas dans le
+  service Power Automate. [Le détail des sources](docs/sources.md) dit ce qui reste non prouvé.
 
 ### Installation
 
@@ -61,7 +63,8 @@ Paste an HTTP response, find a value in the tree and copy what your flow needs. 
 For a list, the tool prepares the input of each "Apply to each" and the
 `items('Loop_name')?['key']` expressions, nested lists included. For a single list, it also offers
 the Select action and the first item, without a loop. It can also follow an expression from your flow in
-the sample and show the step where it finds nothing.
+the sample and show the step where it finds nothing or stops the flow. A text that holds JSON gives the
+`json(...)` expression that reads it.
 
 ### Privacy
 
@@ -77,11 +80,12 @@ language in `localStorage`. The security policy of the page blocks every network
 - Over 200,000 characters, the text can no longer be edited in the page.
 - Numbers keep their original text in the tree, the formatting and the exports. Excel still rounds a
   number of more than 15 digits when it opens the CSV.
-- The schema describes the sample. A case missing from the sample can make Parse JSON fail.
+- The schema describes the sample. The tolerant schema also accepts null, absent properties and decimals,
+  but a value that changes type makes Parse JSON fail.
 - The table keeps 200 columns at most. In the copy and the CSV, an absent property and a null value give
   an empty cell, and text that looks like a formula gets an apostrophe.
-- The syntax comes from the Microsoft documentation and the source code of the Logic Apps designer. It was
-  not run in a real flow. [The sources](docs/sources.md) say what is not proven.
+- The expressions were evaluated with Microsoft's Logic Apps engine running locally, not in the Power
+  Automate service. [The sources](docs/sources.md) say what is not proven.
 
 ### Installation
 

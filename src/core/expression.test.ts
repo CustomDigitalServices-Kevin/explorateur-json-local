@@ -65,16 +65,16 @@ test("FICHE: adresse absente, l'expression renvoie null au lieu d'arrêter le fl
   expect(check("body('A')?['clients']?[1]?['adresse']?['ville']")).toEqual({
     status: "missing",
     at: "?['adresse']",
-    fails: false,
     index: false,
   });
-  expect(check("body('A')['clients'][1]['adresse']['ville']")).toMatchObject({ fails: true });
+  expect(check("body('A')['clients'][1]['adresse']['ville']")).toEqual({
+    status: "fails",
+    at: "['adresse']",
+  });
   // The missing step is safe, but the next one reads a property of null.
   expect(check("body('A')?['clients']?[1]?['adresse']['ville']")).toEqual({
-    status: "missing",
+    status: "fails",
     at: "['ville']",
-    fails: true,
-    index: false,
   });
   expect(check("body('A')?['clients']?[2]")).toMatchObject({ at: "?[2]", index: true });
 });
@@ -172,24 +172,26 @@ test("reads the body/property form of the designer", () => {
   expect(check("outputs('X')?['body/a']")).toEqual({ status: "found", address: [0] });
   expect(check("outputs('X')?['body/a/b']?[0]")).toEqual({ status: "found", address: [0, 0, 0] });
   expect(check("triggerOutputs()?['body/a']").status).toBe("found");
-  expect(check("outputs('X')?['body/c/d']")).toEqual({ status: "found", address: [1] });
-  expect(check("outputs('X')?['body/z']")).toMatchObject({ at: "?['body/z']", fails: false });
-  expect(check("outputs('X')['body/z']")).toMatchObject({ at: "['body/z']", fails: true });
+  // A property name with a slash is not found that way: the engine splits the whole step.
+  expect(check("outputs('X')?['body/c/d']").status).toBe("missing");
+  expect(check("outputs('X')?['body']?['c/d']")).toEqual({ status: "found", address: [1] });
+  expect(check("outputs('X')?['body/z']")).toMatchObject({ status: "missing", at: "?['body/z']" });
+  expect(check("outputs('X')['body/z']")).toEqual({ status: "fails", at: "['body/z']" });
 });
 
-test("does not promise a result for a property read on a list or a text", () => {
+test("names the step that stops the flow, with or without a question mark", () => {
   const { root } = parseJson('{"value":[{"name":"a"}],"text":"t","none":null,"o":{}}');
   const check = (path: string) => checkExpression("body('X')" + path, root, "body");
   for (const [path, at] of [
     ["?['value']?['name']", "?['name']"],
+    ["?['value']['name']", "['name']"],
     ["?['text']?['name']", "?['name']"],
     ["?['o']?[0]", "?[0]"],
   ] as const) {
-    expect(check(path)).toEqual({ status: "unproven", at });
+    expect(check(path)).toEqual({ status: "wrongStep", at });
   }
   expect(check("?['none']?['name']").status).toBe("missing");
-  expect(check("?['value']?[4]")).toMatchObject({ status: "missing", index: true });
-  expect(check("?['value']['name']")).toMatchObject({ status: "missing", fails: true });
+  expect(check("?['value']?[4]")).toEqual({ status: "missing", at: "?[4]", index: true });
 });
 
 test("tells a hidden duplicate from the value the flow reads", () => {

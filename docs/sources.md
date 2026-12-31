@@ -1,10 +1,31 @@
 # Sources des règles / Sources of the rules
 
-Consultées le 23 décembre 2026. Read on December 23, 2026.
+Consultées le 23 décembre 2026, mesures du 31 décembre 2026. Read on December 23, measured on December 31, 2026.
 
 Le code du concepteur Logic Apps est cité à la révision
 [`d129575`](https://github.com/Azure/LogicAppsUX/tree/d12957518062935f8a39e64cca7915b4eb228437).
-Il décrit le concepteur, pas le moteur d'exécution. Aucun flux réel n'a été exécuté pour cet outil.
+Il décrit le concepteur. Le comportement à l'exécution est mesuré avec le moteur (section suivante).
+
+## Mesuré dans le moteur Logic Apps
+
+Le 31 décembre 2026, les expressions ont été évaluées sur un PC avec le moteur d'expressions que Microsoft
+livre pour le développement local de Logic Apps Standard (`Microsoft.Azure.Functions.ExtensionBundle.Workflows`
+1.200.12). Les réponses enregistrées sont dans
+[`acceptance/engine-paths.json`](../acceptance/engine-paths.json) et rejouées par les tests. Un essai sur des
+documents aléatoires (plus de 14 000 expressions, 1 100 documents avec boucles, 1 200 schémas) ne donne aucun écart.
+
+- `?[0]` sur une liste vide et `first()` d'une liste vide renvoient null.
+- Une propriété lue sur une liste ou un texte, ou un numéro sur un objet, arrête l'expression en erreur,
+  même avec `?`.
+- Le nom exact est cherché d'abord, puis un nom qui ne diffère que par la casse.
+- `?['a/b']` lit la propriété `a/b` si elle existe, sinon `b` dans `a`. Le chemin n'entre pas dans une liste.
+- Sur une valeur null, une étape avec `?` termine la lecture : les étapes suivantes sont ignorées.
+- `?.cle` et `.cle` sont acceptés comme `?['cle']` et `['cle']`.
+- `json()` lit un texte JSON ; il échoue sur null et sur un texte mal formé.
+- Les listes de types du schéma (`["string", "null"]`) sont acceptées par la bibliothèque de validation du
+  même paquet (`Newtonsoft.Json.Schema`), et `integer` y refuse 10.5.
+
+Power Automate repose sur Logic Apps, mais aucun flux n'a été exécuté dans le service Power Automate lui-même.
 
 ## Prouvé par Microsoft Learn
 
@@ -48,21 +69,15 @@ chaque » : le nom de la boucle reste modifiable et doit être celui de votre fl
 
 ## Non prouvé
 
-- `"type": ["string", "null"]` dans Parse JSON : le concepteur lit les listes de types
-  ([schemaprocessor.ts](https://github.com/Azure/LogicAppsUX/blob/d12957518062935f8a39e64cca7915b4eb228437/libs/logic-apps-shared/src/parsers/lib/common/schemaprocessor.ts)).
-  L'acceptation à l'exécution ne vient que de la communauté
-  ([exemple](https://manueltgomes.com/microsoft/power-platform/powerautomate/how-to-solve-the-invalid-type-error/)).
-- `?[0]` sur une liste vide : Learn ne donne pas le résultat. L'outil propose donc `empty()` et `first()`.
-- Une propriété lue avec `?` sur une liste ou un texte (`?['value']?['name']`), ou un numéro sur un objet :
-  Learn ne décrit que le parent null et la propriété absente. L'outil le dit et demande un essai dans un flux.
-- Plusieurs niveaux dans une même étape (`?['body/a/b']`) : Learn n'en montre qu'un.
+- L'affichage, dans le concepteur Power Automate, du contenu dynamique d'un schéma avec des listes de types.
 - La valeur retenue par Power Automate quand une clé est en double.
-- La précision des grands nombres dans un flux.
 
 ## English summary
 
 Expressions, `?`, `items()`, `first()`, `coalesce()`, Select and the limits come from Microsoft Learn.
-Doubling an apostrophe and the refused characters in action names come from the Logic Apps designer
-source code. Not proven: type lists in Parse JSON at run time, `?[0]` on an empty list, a property read
-on a list or a text, several levels in one step such as `body/a/b`, repeated keys and very large numbers
-inside a flow. No real flow was run.
+Doubling an apostrophe and the refused characters in action names come from the Logic Apps designer source
+code. On December 31, 2026, every kind of path was evaluated with the expression engine that Microsoft ships
+for local Logic Apps development: an absent item gives null, a property read on a list or a text is an error
+even with `?`, names ignore case when no exact name exists, `?['a/b']` can read `b` in `a`, and type lists are
+accepted by the schema library. The recorded answers are in `acceptance/engine-paths.json`. Not proven: the
+Power Automate designer with type lists, repeated keys, and a run in the Power Automate service itself.

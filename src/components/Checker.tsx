@@ -9,10 +9,9 @@ import type { DocumentSession } from "../ui/useDocument";
 function useMessage() {
   const { t } = useLocale();
   return (check: Check) => {
-    if (check.status === "unproven") return fill(t.check.unproven, { at: check.at });
-    if (check.status !== "missing") return t.check[check.status];
-    const text = check.fails ? t.check.fails : check.index ? t.check.missingIndex : t.check.missing;
-    return fill(text, { at: check.at });
+    if (!("at" in check)) return t.check[check.status];
+    const index = check.status === "missing" && check.index;
+    return fill(index ? t.check.missingIndex : t.check[check.status], { at: check.at });
   };
 }
 

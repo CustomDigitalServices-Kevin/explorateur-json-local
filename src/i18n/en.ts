@@ -89,11 +89,11 @@ export const en: Dictionary<typeof fr> = {
     missing:
       "Nothing at step {at} in this sample. With the question mark, the expression returns null and the flow goes on.",
     missingIndex:
-      "The list has no item at step {at} in this sample. First check that the list is not empty with empty().",
-    unproven:
-      "Step {at} reads a property on a list or a text, or a number on an object. The result is not proven: Microsoft does not describe it. Try the expression in a flow. For a list, name the item first, for example ?[0].",
+      "The list has no item at step {at} in this sample. With the question mark, the expression returns null and the flow goes on.",
+    wrongStep:
+      "Step {at} reads a property on a list or a text, or a number on an object: the flow would stop with an error, even with a question mark. For a list, name the item first, for example ?[0].",
     fails:
-      "Nothing at step {at} in this sample, and this step has no question mark: the flow would stop with an error. Add ? before the bracket.",
+      "Nothing to read at step {at} in this sample, and this step has no question mark: the flow would stop with an error. Add ? before this step.",
     loop: "A loop expression depends on the current item. Check a full path instead.",
     syntax:
       "Expression not recognized. The tool checks paths that start with body('...'), outputs('...')?['body'] or ?['body/...'], triggerBody() or triggerOutputs()?['body'].",
@@ -155,13 +155,13 @@ export const en: Dictionary<typeof fr> = {
   },
   schema: {
     note: "Schema inferred from the chosen value. A property is required if every item has it. A property that is always null accepts any type. A case missing from the sample can make the action fail: complete it if needed.",
+    tolerant: "Tolerant schema: accept null, absent properties and decimals",
+    tolerantNote:
+      "No property is required, null is accepted everywhere and an integer can become a decimal. The action still fails when a value changes type, such as a text instead of a number.",
     truncated: "Limited preview. The copy and the file are complete.",
     copy: "Copy the schema",
     download: "Download the schema",
     file: "schema.json",
-    tolerant: "Tolerant schema: accept null, absent properties and decimals",
-    tolerantNote:
-      "No property is required, null is accepted everywhere and an integer can become a decimal. The action still fails when a value changes type, such as a text instead of a number.",
   },
   table: {
     caption: "{rows} rows, {columns} columns",
