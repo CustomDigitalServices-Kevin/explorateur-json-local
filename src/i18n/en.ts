@@ -144,6 +144,7 @@ export const en: Dictionary<typeof fr> = {
     value: "Value inside the loop",
     item: "Current item",
     fields: "Properties of the current item",
+    more: "The first {count} properties are shown. For another one, choose it in the tree.",
     empty:
       "The list is empty in this sample: its properties are unknown. Paste a response with at least one item.",
     without: "Without a loop",

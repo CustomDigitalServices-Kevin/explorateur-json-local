@@ -71,7 +71,8 @@ export function loopNames(custom: readonly string[], base: string, count: number
   });
 }
 
-const MAX_FIELDS = 50;
+/** More properties than this are not listed. */
+export const MAX_FIELDS = 50;
 
 function itemKeys(list: JsonNode) {
   const keys = new Set<string>();

@@ -3,6 +3,7 @@ import { holdsJson } from "../core/embedded";
 import {
   MAX_EXPRESSION,
   loopDepth,
+  MAX_FIELDS,
   loopNames,
   pathExpression,
   planLoops,
@@ -33,6 +34,9 @@ function LoopFields({ plan, emptyList }: { plan: LoopPlan; emptyList: boolean })
               <Code key={key} label={key} text={expression} testId={"field-" + String(index)} />
             ))}
           </div>
+          {plan.fields.length === MAX_FIELDS && (
+            <p className="hint">{fill(t.loop.more, { count: MAX_FIELDS })}</p>
+          )}
         </>
       )}
     </>

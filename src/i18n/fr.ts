@@ -145,6 +145,7 @@ export const fr = {
     value: "Valeur dans la boucle",
     item: "Élément en cours",
     fields: "Propriétés de l'élément en cours",
+    more: "Les {count} premières propriétés sont affichées. Pour une autre, choisissez-la dans l'arbre.",
     empty:
       "La liste est vide dans cet exemple : ses propriétés sont inconnues. Collez une réponse qui contient au moins un élément.",
     without: "Sans boucle",
