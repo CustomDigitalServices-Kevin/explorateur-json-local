@@ -1,16 +1,17 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { formatJson } from "../core/format";
 import type { JsonNode } from "../core/model";
 import { inferSchema } from "../core/schema";
+import type { DraftProps } from "../ui/draft";
 import { useLocale } from "../i18n/context";
 import { CopyButton } from "../ui/CopyButton";
 import { downloadText } from "../ui/download";
 
 const SHOWN = 20_000;
 
-export function SchemaView({ node }: { node: JsonNode }) {
+export function SchemaView({ node, draft, onDraft }: { node: JsonNode } & DraftProps) {
   const { t } = useLocale();
-  const [tolerant, setTolerant] = useState(false);
+  const { tolerant } = draft;
   const schema = useMemo(() => formatJson(inferSchema(node, tolerant)), [node, tolerant]);
   return (
     <>
@@ -20,7 +21,7 @@ export function SchemaView({ node }: { node: JsonNode }) {
           data-testid="tolerant"
           checked={tolerant}
           onChange={(event) => {
-            setTolerant(event.target.checked);
+            onDraft({ tolerant: event.target.checked });
           }}
         />
         {t.schema.tolerant}

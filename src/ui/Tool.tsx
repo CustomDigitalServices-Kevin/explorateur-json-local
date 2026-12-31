@@ -26,7 +26,12 @@ export function Tool() {
   };
   return (
     <>
-      <Input session={session} />
+      <Input
+        session={session}
+        onClear={() => {
+          setDraft(EMPTY_DRAFT);
+        }}
+      />
       {parsed && selection && (
         <div className="explorer">
           <section aria-labelledby="tree-heading">

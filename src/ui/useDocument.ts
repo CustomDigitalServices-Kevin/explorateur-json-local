@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { decodeText } from "../core/decode";
 import { JsonError } from "../core/errors";
 import { findAddress, limits, locate, type Address, type JsonNode, type Path } from "../core/model";
-import { normalizeInput, parseJsonInSlices, type ParsedJson } from "../core/parse";
+import { normalizeInput, parseJson, parseJsonInSlices, type ParsedJson } from "../core/parse";
 import { initialTree, reveal, setOpen, type TreeState } from "../core/tree";
 
 /** Longer texts would make the text area slow. */
@@ -75,9 +75,15 @@ export function useDocument() {
   const outcome = useParsed(text);
   const root = outcome.parsed?.root ?? null;
   const { address, selection } = useMemo(
-    () => (root ? resolve(root, target) : { address: [], selection: null }),
+    () => (root ? resolve(root, target) : { address: target.address, selection: null }),
     [root, target],
   );
+
+  // The value moved: keep its new place, and show its row in the tree.
+  if (address !== target.address && address.length > 0) {
+    setTarget({ ...target, address });
+    setTree(reveal(tree, address));
+  }
 
   function edit(next: string) {
     setFileError(null);
@@ -85,7 +91,9 @@ export function useDocument() {
   }
   function load(next: string, selected: Address = []) {
     edit(normalizeInput(next));
-    setTarget({ address: selected, path: null });
+    // Only the built-in example comes with a selection: it is small and valid.
+    const path = selected.length > 0 ? locate(parseJson(next).root, selected)?.path : null;
+    setTarget({ address: selected, path: path ?? null });
     setTree(setOpen(reveal(initialTree, selected), selected.join(".") || "root", true));
   }
   function openFile(file: File) {

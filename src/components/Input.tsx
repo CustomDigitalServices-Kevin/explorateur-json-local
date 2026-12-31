@@ -82,7 +82,13 @@ function OpenButtons({ session }: { session: DocumentSession }) {
   );
 }
 
-function DocumentButtons({ session }: { session: DocumentSession }) {
+interface Props {
+  session: DocumentSession;
+  /** Forgets what was typed next to the document. */
+  onClear: () => void;
+}
+
+function DocumentButtons({ session, onClear }: Props) {
   const { t } = useLocale();
   const root = session.working ? undefined : session.parsed?.root;
   const rewrite = (indent: string) => () => {
@@ -113,6 +119,7 @@ function DocumentButtons({ session }: { session: DocumentSession }) {
         data-testid="clear"
         onClick={() => {
           session.load("");
+          onClear();
         }}
       >
         {t.input.clear}
@@ -121,7 +128,7 @@ function DocumentButtons({ session }: { session: DocumentSession }) {
   );
 }
 
-export function Input({ session }: { session: DocumentSession }) {
+export function Input({ session, onClear }: Props) {
   const { t } = useLocale();
   const area = useRef<HTMLTextAreaElement>(null);
   const [drag, setDrag] = useState(false);
@@ -153,7 +160,7 @@ export function Input({ session }: { session: DocumentSession }) {
       <TextInput session={session} area={area} />
       <div className="actions">
         <OpenButtons session={session} />
-        {session.text && <DocumentButtons session={session} />}
+        {session.text && <DocumentButtons session={session} onClear={onClear} />}
       </div>
       <Diagnostics session={session} area={area} />
     </section>

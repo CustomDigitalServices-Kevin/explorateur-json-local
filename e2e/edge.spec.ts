@@ -71,6 +71,26 @@ test("keeps what was typed and the chosen value while the JSON is corrected", as
   await expect(page.getByTestId("expression")).toHaveText(path);
 });
 
+test("follows the chosen value in the tree, and clears everything at once", async ({ page }) => {
+  await openApp(page);
+  const input = page.getByTestId("input");
+  await input.fill('{"a":{"x":1},"b":{"y":2}}');
+  await page.getByTestId("check").fill("body('HTTP')?['b']?['y']");
+  await page.getByTestId("check-show").click();
+  await input.fill('{"z":{"q":1},"a":{"x":1},"b":{"y":2}}');
+  await expect(page.getByTestId("expression")).toHaveText("body('HTTP')?['b']?['y']");
+  await expect(page.getByRole("treeitem", { name: /^y/ })).toHaveAttribute("aria-selected", "true");
+  await page.getByTestId("view-schema").click();
+  await page.getByTestId("tolerant").check();
+  await page.getByTestId("view-table").click();
+  await page.getByTestId("view-schema").click();
+  await expect(page.getByTestId("tolerant")).toBeChecked();
+  await page.getByRole("button", { name: "Vider" }).click();
+  await input.fill('{"a":1}');
+  await expect(page.getByTestId("check")).toHaveValue("");
+  await expect(page.getByTestId("view-expression")).toHaveAttribute("aria-pressed", "true");
+});
+
 test("keeps only the body of raw outputs and doubles the @ of a schema", async ({ page }) => {
   await openApp(page);
   const raw = '{"statusCode":200,"headers":{},"body":{"@odata.context":"c","value":[]}}';

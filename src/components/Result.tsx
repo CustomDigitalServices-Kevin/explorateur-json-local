@@ -1,17 +1,15 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { accessors, type Source } from "../core/expression";
 import { losesPrecision } from "../core/format";
 import { locate, type Address, type JsonNode, type Located } from "../core/model";
 import { tablePath } from "../core/table";
 import { useLocale } from "../i18n/context";
-import type { DraftProps } from "../ui/draft";
+import { VIEWS, type DraftProps } from "../ui/draft";
 import { describeNode } from "./describe";
 import { ExpressionView } from "./ExpressionView";
 import { SchemaView } from "./SchemaView";
 import { TableView } from "./TableView";
 
-const VIEWS = ["expression", "schema", "table"] as const;
-type View = (typeof VIEWS)[number];
 const SHOWN_CHARACTERS = 2000;
 
 function Selected({ selection }: { selection: Located }) {
@@ -52,9 +50,9 @@ interface Props extends DraftProps {
   address: Address;
 }
 
-export function Result({ root, source, selection, address, ...draft }: Props) {
+export function Result({ root, source, selection, address, ...drafts }: Props) {
   const { t } = useLocale();
-  const [view, setView] = useState<View>("expression");
+  const { view } = drafts.draft;
   return (
     <>
       <Selected selection={selection} />
@@ -65,7 +63,7 @@ export function Result({ root, source, selection, address, ...draft }: Props) {
             data-testid={"view-" + item}
             aria-pressed={item === view}
             onClick={() => {
-              setView(item);
+              drafts.onDraft({ view: item });
             }}
           >
             {t.result[item]}
@@ -73,9 +71,9 @@ export function Result({ root, source, selection, address, ...draft }: Props) {
         ))}
       </div>
       {view === "expression" && (
-        <ExpressionView root={root} source={source} selection={selection} {...draft} />
+        <ExpressionView root={root} source={source} selection={selection} {...drafts} />
       )}
-      {view === "schema" && <SchemaView node={selection.node} />}
+      {view === "schema" && <SchemaView node={selection.node} {...drafts} />}
       {view === "table" && <NearestTable root={root} selection={selection} address={address} />}
     </>
   );
