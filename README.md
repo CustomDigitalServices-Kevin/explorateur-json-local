@@ -30,7 +30,7 @@ l'interface dans `localStorage`. La politique de sécurité de la page bloque to
 - Au-delà de 200 000 caractères, le texte n'est plus modifiable dans la page.
 - Les nombres gardent leur texte d'origine dans l'arbre, la mise en forme et les exports. Excel arrondit
   tout de même un nombre de plus de 15 chiffres quand il ouvre le CSV.
-- Le schéma décrit l'exemple fourni. Le schéma tolérant accepte aussi null, les propriétés absentes et les
+- Le schéma est écrit pour le champ Schéma de l'action Parse JSON, où `@` se double. Il décrit l'exemple fourni. Le schéma tolérant accepte aussi null, les propriétés absentes et les
   décimaux, mais une valeur qui change de type fait échouer Parse JSON.
 - Le tableau garde 200 colonnes au plus. Dans la copie et le CSV, une propriété absente et une valeur
   null donnent une cellule vide, et un texte qui ressemble à une formule reçoit une apostrophe. En français,
@@ -83,7 +83,7 @@ language in `localStorage`. The security policy of the page blocks every network
 - Over 200,000 characters, the text can no longer be edited in the page.
 - Numbers keep their original text in the tree, the formatting and the exports. Excel still rounds a
   number of more than 15 digits when it opens the CSV.
-- The schema describes the sample. The tolerant schema also accepts null, absent properties and decimals,
+- The schema is written for the Schema field of Parse JSON, where `@` is doubled. It describes the sample. The tolerant schema also accepts null, absent properties and decimals,
   but a value that changes type makes Parse JSON fail.
 - The table keeps 200 columns at most. In the copy and the CSV, an absent property and a null value give
   an empty cell, and text that looks like a formula gets an apostrophe.
