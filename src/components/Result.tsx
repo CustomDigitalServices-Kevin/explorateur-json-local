@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { accessors, type Source } from "../core/expression";
 import { losesPrecision } from "../core/format";
-import { findAddress, locate, type JsonNode, type Located } from "../core/model";
+import { locate, type Address, type JsonNode, type Located } from "../core/model";
 import { tablePath } from "../core/table";
 import { useLocale } from "../i18n/context";
 import { describeNode } from "./describe";
@@ -35,11 +35,12 @@ function Selected({ selection }: { selection: Located }) {
   );
 }
 
-function NearestTable({ root, selection }: { root: JsonNode; selection: Located }) {
+function NearestTable({ root, selection, address }: Omit<Props, "source">) {
   const node = useMemo(() => {
-    const address = findAddress(root, tablePath(root, selection.path, selection.node));
-    return (address && locate(root, address)?.node) ?? root;
-  }, [root, selection]);
+    // By address: with a repeated key, the path would lead to another value.
+    const { length } = tablePath(root, selection.path, selection.node);
+    return locate(root, address.slice(0, length))?.node ?? root;
+  }, [root, selection, address]);
   return <TableView node={selection.node.kind === "array" ? selection.node : node} />;
 }
 
@@ -47,9 +48,10 @@ interface Props {
   root: JsonNode;
   source: Source;
   selection: Located;
+  address: Address;
 }
 
-export function Result({ root, source, selection }: Props) {
+export function Result({ root, source, selection, address }: Props) {
   const { t } = useLocale();
   const [view, setView] = useState<View>("expression");
   return (
@@ -69,9 +71,11 @@ export function Result({ root, source, selection }: Props) {
           </button>
         ))}
       </div>
-      {view === "expression" && <ExpressionView source={source} selection={selection} />}
+      {view === "expression" && (
+        <ExpressionView root={root} source={source} selection={selection} />
+      )}
       {view === "schema" && <SchemaView node={selection.node} />}
-      {view === "table" && <NearestTable root={root} selection={selection} />}
+      {view === "table" && <NearestTable root={root} selection={selection} address={address} />}
     </>
   );
 }

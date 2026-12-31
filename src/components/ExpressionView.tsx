@@ -10,14 +10,17 @@ import {
   type LoopPlan,
   type Source,
 } from "../core/expression";
+import { listIssues } from "../core/lists";
 import type { JsonNode, Located } from "../core/model";
 import { fill } from "../i18n/fill";
 import { useLocale } from "../i18n/context";
 import { CopyButton } from "../ui/CopyButton";
 import { Code } from "./Code";
 
-function LoopFields({ plan, emptyList }: { plan: LoopPlan; emptyList: boolean }) {
+function LoopFields({ plan, node }: { plan: LoopPlan; node: JsonNode }) {
   const { t } = useLocale();
+  const emptyList = node.kind === "array" && node.items.length === 0;
+  const embedded = useMemo(() => holdsJson(node), [node]);
   return (
     <>
       <Code
@@ -25,6 +28,9 @@ function LoopFields({ plan, emptyList }: { plan: LoopPlan; emptyList: boolean })
         text={plan.value}
         testId="loop-value"
       />
+      {embedded && (
+        <Code label={t.result.embedded} text={`json(${plan.value})`} testId="loop-json" />
+      )}
       {emptyList && <p className="warning">{t.loop.empty}</p>}
       {plan.fields.length > 0 && (
         <>
@@ -57,17 +63,36 @@ function WithoutLoop({ plan }: { plan: LoopPlan }) {
   );
 }
 
-function Loops({ source, selection }: { source: Source; selection: Located }) {
+/** The sample shows another item on which these expressions would stop the flow. */
+function LoopWarnings({ root, selection }: { root: JsonNode; selection: Located }) {
+  const { t } = useLocale();
+  const { path, node } = selection;
+  const issues = useMemo(() => listIssues(root, path, node), [root, path, node]);
+  return (
+    <div data-testid="loop-warnings">
+      {issues.mixed && <p className="warning">{t.loop.mixed}</p>}
+      {issues.noList && <p className="warning">{t.loop.noList}</p>}
+    </div>
+  );
+}
+
+interface Props {
+  root: JsonNode;
+  source: Source;
+  selection: Located;
+}
+
+function Loops({ root, source, selection }: Props) {
   const { t } = useLocale();
   const [custom, setCustom] = useState<readonly string[]>([]);
   const count = loopDepth(selection.path, selection.node);
   const names = loopNames(custom, t.loop.base, count);
   const plan = planLoops(source, selection.path, selection.node, names);
   if (!plan) return null;
-  const { node } = selection;
   return (
     <div data-testid="loops">
       <h3>{count > 1 ? fill(t.loop.headingNested, { count }) : t.loop.heading}</h3>
+      <LoopWarnings root={root} selection={selection} />
       {plan.loops.map(({ name, input }, level) => (
         <div key={level} className="loop">
           <label>
@@ -91,7 +116,7 @@ function Loops({ source, selection }: { source: Source; selection: Located }) {
           />
         </div>
       ))}
-      <LoopFields plan={plan} emptyList={node.kind === "array" && node.items.length === 0} />
+      <LoopFields plan={plan} node={selection.node} />
       <WithoutLoop plan={plan} />
     </div>
   );
@@ -111,7 +136,7 @@ function EmbeddedJson({ node, expression }: { node: JsonNode; expression: string
   );
 }
 
-export function ExpressionView({ source, selection }: { source: Source; selection: Located }) {
+export function ExpressionView({ root, source, selection }: Props) {
   const { t } = useLocale();
   const expression = pathExpression(source, selection.path);
   return (
@@ -130,7 +155,7 @@ export function ExpressionView({ source, selection }: { source: Source; selectio
         </>
       )}
       <EmbeddedJson node={selection.node} expression={expression} />
-      <Loops source={source} selection={selection} />
+      <Loops root={root} source={source} selection={selection} />
     </>
   );
 }

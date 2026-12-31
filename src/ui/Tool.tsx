@@ -35,7 +35,12 @@ export function Tool() {
               {t.source.heading}
             </h2>
             <SourceFields source={source} onChange={setSource} />
-            <Result root={parsed.root} source={source} selection={selection} />
+            <Result
+              root={parsed.root}
+              source={source}
+              selection={selection}
+              address={session.address}
+            />
           </section>
         </div>
       )}

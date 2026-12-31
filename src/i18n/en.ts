@@ -139,6 +139,10 @@ export const en: Dictionary<typeof fr> = {
     embeddedCopy: "Copy the content of the text",
   },
   loop: {
+    mixed:
+      "The items of this list do not all have the same shape: reading a property on a text, a number or a list stops the flow. Filter the list first.",
+    noList:
+      "In this sample, another item does not have this nested list: the loop would stop with an error. As the input of this loop, use coalesce(expression, json('[]')).",
     heading: "For each item of the list",
     headingNested: "For each item of the {count} nested lists",
     base: "Apply to each",
@@ -180,7 +184,7 @@ export const en: Dictionary<typeof fr> = {
     download: "Download as CSV",
     note: "An absent property and a null value both give an empty cell in the copy. Text that looks like a formula gets a leading apostrophe.",
     separator: ",",
+    decimal: ".",
     file: "table.csv",
   },
 };
-    decimal: ".",

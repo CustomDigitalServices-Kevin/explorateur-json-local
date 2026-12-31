@@ -2,7 +2,7 @@ import type { JsonNode } from "./model";
 import { parseJson } from "./parse";
 
 /** Longer texts are not checked, so that a click stays immediate. */
-const MAX_LENGTH = 200_000;
+const MAX_LENGTH = 1_000_000;
 
 /** True when a text holds an object or a list, which the flow reads with json(). */
 export function holdsJson(node: JsonNode) {

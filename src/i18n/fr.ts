@@ -140,6 +140,10 @@ export const fr = {
     embeddedCopy: "Copier le contenu du texte",
   },
   loop: {
+    mixed:
+      "Tous les éléments de cette liste n'ont pas la même forme : lire une propriété sur un texte, un nombre ou une liste arrête le flux. Filtrez d'abord la liste.",
+    noList:
+      "Dans cet exemple, un autre élément n'a pas cette liste imbriquée : la boucle s'arrêterait en erreur. Comme entrée de cette boucle, utilisez coalesce(expression, json('[]')).",
     heading: "Pour chaque élément de la liste",
     headingNested: "Pour chaque élément des {count} listes imbriquées",
     base: "Appliquer à chacun",
@@ -181,7 +185,7 @@ export const fr = {
     download: "Télécharger en CSV",
     note: "Une propriété absente et une valeur null donnent toutes deux une cellule vide dans la copie. Un texte qui ressemble à une formule est précédé d'une apostrophe.",
     separator: ";",
+    decimal: ",",
     file: "tableau.csv",
   },
 };
-    decimal: ",",
