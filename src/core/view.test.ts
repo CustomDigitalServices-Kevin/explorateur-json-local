@@ -105,3 +105,11 @@ test("stops at the result limit and says so", () => {
   const { results, more } = search(node("[" + "7,".repeat(150) + "0]"), "7", "all");
   expect([results.length, more]).toEqual([MAX_RESULTS, true]);
 });
+
+test("keeps a row whose only cell is empty, and names apart a value and a property", () => {
+  const write = (text: string) => writeTable(buildTable(parseJson(text).root), ";", "valeur");
+  // A blank line would be skipped by the spreadsheet or the next reader.
+  expect(write('[{"a":"x"},{"a":null},{"a":""},{"b":1}]')).toBe("a;b\r\nx;\r\n;\r\n;\r\n;1\r\n");
+  expect(write('[{"a":"x"},{"a":null},{}]')).toBe('a\r\nx\r\n""\r\n""\r\n');
+  expect(write('[1,{"valeur":2}]')).toBe("valeur (2);valeur\r\n1;\r\n;2\r\n");
+});

@@ -1,6 +1,14 @@
 import { useMemo } from "react";
 import type { JsonNode } from "../core/model";
-import { buildTable, cellText, rowCells, writeTable, type Cell, type Table } from "../core/table";
+import {
+  buildTable,
+  cellText,
+  itemColumn,
+  rowCells,
+  writeTable,
+  type Cell,
+  type Table,
+} from "../core/table";
 import { fill } from "../i18n/fill";
 import { useLocale } from "../i18n/context";
 import { CopyButton } from "../ui/CopyButton";
@@ -22,6 +30,7 @@ function Grid({ table }: { table: Table }) {
   const { t, language } = useLocale();
   const columns = table.columns.slice(0, SHOWN_COLUMNS);
   const rows = table.rows.slice(0, SHOWN_ROWS);
+  const item = itemColumn(table, t.table.item);
   const caption = fill(t.table.caption, {
     rows: table.rows.length.toLocaleString(language),
     columns: table.columns.length,
@@ -34,7 +43,7 @@ function Grid({ table }: { table: Table }) {
           <tr>
             {columns.map((name, index) => (
               <th key={index} scope="col">
-                {name ?? <em>{t.table.item}</em>}
+                {name ?? <em>{item}</em>}
               </th>
             ))}
           </tr>
@@ -45,11 +54,7 @@ function Grid({ table }: { table: Table }) {
               {rowCells(table, index)
                 .slice(0, SHOWN_COLUMNS)
                 .map((cell, column) => (
-                  <td
-                    key={column}
-                    className={cell?.kind}
-                    data-label={columns[column] ?? t.table.item}
-                  >
+                  <td key={column} className={cell?.kind} data-label={columns[column] ?? item}>
                     <span>
                       <CellContent cell={cell} />
                     </span>

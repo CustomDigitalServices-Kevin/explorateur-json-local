@@ -60,14 +60,24 @@ function field(value: string, separator: string) {
     : value;
 }
 
+/** Header of the items that are not objects, different from every property name. */
+export function itemColumn(table: Table, base: string) {
+  let name = base;
+  for (let count = 2; table.columns.includes(name); count++) name = `${base} (${String(count)})`;
+  return name;
+}
+
 /** Separated text for a spreadsheet. Numbers keep their original text. */
 export function writeTable(table: Table, separator: string, itemHeader: string) {
-  const header = table.columns.map((name) => field(protect(name ?? itemHeader), separator));
+  const item = itemColumn(table, itemHeader);
+  const header = table.columns.map((name) => field(protect(name ?? item), separator));
   const lines = table.rows.map((_, index) =>
     rowCells(table, index).map((cell) => {
       const value = cellText(cell);
       return field(cell?.kind === "number" ? value : protect(value), separator);
     }),
   );
-  return [header, ...lines].map((cells) => cells.join(separator)).join("\r\n") + "\r\n";
+  // Quotes keep a row whose only cell is empty: a blank line would be skipped.
+  const text = [header, ...lines].map((cells) => cells.join(separator) || '""');
+  return text.join("\r\n") + "\r\n";
 }
