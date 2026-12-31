@@ -59,17 +59,28 @@ function loosen(shape: Shape) {
   if (shape.items) loosen(shape.items);
 }
 
+/**
+ * A flow evaluates the names and texts of its definition: "@odata.etag" would be read as an
+ * expression. A first "@" is doubled, as the Microsoft designer does, else each "@{".
+ */
+export function escapeName(name: string) {
+  return name.length > 1 && name.startsWith("@") ? "@" + name : name.replaceAll("@{", "@@{");
+}
+
 function describe(shape: Shape): JsonNode {
   // Only null in the sample: the real type is unknown, so accept anything.
   if (shape.types.size === 1 && shape.types.has("null")) return object([]);
   const members: JsonMember[] = [{ key: "type", value: describeTypes(shape) }];
   if (shape.types.has("object")) {
     const entries = [...shape.properties];
-    const properties = entries.map(([key, entry]) => ({ key, value: describe(entry.shape) }));
+    const properties = entries.map(([key, entry]) => ({
+      key: escapeName(key),
+      value: describe(entry.shape),
+    }));
     members.push({ key: "properties", value: object(properties) });
     const required = entries.filter(([, { count }]) => count === shape.objects);
     if (required.length > 0) {
-      const items = required.map(([key]) => text(key));
+      const items = required.map(([key]) => text(escapeName(key)));
       members.push({ key: "required", value: { kind: "array", items } });
     }
   }

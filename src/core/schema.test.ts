@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { formatJson } from "./format";
 import { parseJson } from "./parse";
-import { inferSchema } from "./schema";
+import { escapeName, inferSchema } from "./schema";
 
 function schema(text: string, tolerant = false): unknown {
   return JSON.parse(formatJson(inferSchema(parseJson(text).root, tolerant)));
@@ -125,4 +125,22 @@ test("a tolerant schema accepts decimals, nulls and absent properties, not anoth
   });
   expect(accepts(result, { value: [{ prix: 10.5 }, { nom: null }, null] })).toBe(true);
   expect(accepts(result, { value: [{ prix: "10" }] })).toBe(false);
+});
+
+// Each written name was evaluated by the Logic Apps engine and gave the original name back.
+test.each([
+  ["@odata.etag", "@@odata.etag"],
+  ["@@odata", "@@@odata"],
+  ["@{x}", "@@{x}"],
+  ["@a@{1}", "@@a@{1}"],
+  ["a@{1}b@{2}", "a@@{1}b@@{2}"],
+  ["a@@{1}", "a@@@{1}"],
+  ["@", "@"],
+  ["x@y", "x@y"],
+])("writes the property name %s for a flow definition", (name, written) => {
+  expect(escapeName(name)).toBe(written);
+  const result = schema(JSON.stringify([{ [name]: 1 }]));
+  expect(result).toMatchObject({
+    items: { properties: { [written]: { type: "integer" } }, required: [written] },
+  });
 });

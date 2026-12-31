@@ -22,6 +22,8 @@ documents aléatoires (plus de 14 000 expressions, 1 100 documents avec boucles,
 - `?['a/b']` lit la propriété `a/b` si elle existe, sinon `b` dans `a`. Le chemin n'entre pas dans une liste.
 - Sur une valeur null, une étape avec `?` termine la lecture : les étapes suivantes sont ignorées.
 - `?.cle` et `.cle` sont acceptés comme `?['cle']` et `['cle']`.
+- Un nom de propriété qui commence par `@` est lu comme une expression dans la définition du flux : le schéma
+  copié écrit donc `@@odata.etag`. Ailleurs dans un nom, `@{` devient `@@{`.
 - `json()` lit un texte JSON ; il échoue sur null et sur un texte mal formé.
 - Les listes de types du schéma (`["string", "null"]`) sont acceptées par la bibliothèque de validation du
   même paquet (`Newtonsoft.Json.Schema`), et `integer` y refuse 10.5.
