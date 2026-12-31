@@ -24,6 +24,8 @@ documents aléatoires (plus de 14 000 expressions, 1 100 documents avec boucles,
 - `?.cle` et `.cle` sont acceptés comme `?['cle']` et `['cle']`.
 - Un nom de propriété qui commence par `@` est lu comme une expression dans la définition du flux : le schéma
   copié écrit donc `@@odata.etag`. Ailleurs dans un nom, `@{` devient `@@{`.
+  Le générateur du concepteur Logic Apps applique la même règle :
+  <https://github.com/Azure/LogicAppsUX/blob/main/libs/designer-ui/src/lib/workflow/schema/generator.ts>.
 - `json()` lit un texte JSON ; il échoue sur null et sur un texte mal formé.
 - Les listes de types du schéma (`["string", "null"]`) sont acceptées par la bibliothèque de validation du
   même paquet (`Newtonsoft.Json.Schema`), et `integer` y refuse 10.5.
