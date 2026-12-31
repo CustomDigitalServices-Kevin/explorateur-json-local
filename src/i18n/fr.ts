@@ -48,6 +48,8 @@ export const fr = {
     expectedComma: "Il manque une virgule, ou le crochet ou l'accolade de fermeture.",
     expectedColon: "Il manque les deux-points après le nom de la propriété.",
     expectedKey: "Un nom de propriété entre guillemets doubles est attendu.",
+    invisible:
+      "Caractère invisible à cet endroit, souvent copié depuis un message ou un e-mail. Supprimez-le, ou remplacez-le par une espace ordinaire.",
     wrongQuote: "JSON n'accepte que les guillemets doubles droits (\"). Remplacez ce guillemet.",
     comment: "JSON n'accepte pas les commentaires. Supprimez celui-ci.",
     badLiteral:

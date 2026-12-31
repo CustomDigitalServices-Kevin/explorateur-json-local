@@ -69,10 +69,14 @@ function readNumber(text: string, offset: number): { node: JsonNode; end: number
   return { node: { kind: "number", raw }, end };
 }
 
+/** Hard or zero-width spaces and marks, often copied from a chat or an email. */
+const INVISIBLE = /[\u00a0\u00ad\u1680\u2000-\u200f\u2028-\u202f\u205f-\u2064\u3000\ufeff]/;
+
 /** Names the usual mistakes instead of a bare "unexpected character". */
 export function unexpected(text: string, offset: number) {
   const character = text.charAt(offset);
   if (!character) return new JsonError("unexpectedEnd", offset);
+  if (INVISIBLE.test(character)) return new JsonError("invisible", offset);
   if (/['\u2018\u2019\u201c\u201d]/.test(character)) return new JsonError("wrongQuote", offset);
   if (/^\/[/*]/.test(text.slice(offset, offset + 2))) return new JsonError("comment", offset);
   return new JsonError("unexpectedCharacter", offset);

@@ -13,6 +13,7 @@ export type JsonErrorCode =
   | "expectedComma"
   | "expectedColon"
   | "expectedKey"
+  | "invisible"
   | "wrongQuote"
   | "comment"
   | "badLiteral"

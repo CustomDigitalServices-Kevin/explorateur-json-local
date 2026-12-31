@@ -103,6 +103,8 @@ test.each([
   ['{"a" 1}', "expectedColon", 1, 6],
   ["{a: 1}", "expectedKey", 1, 2],
   ["{'a': 1}", "wrongQuote", 1, 2],
+  ['{\u00a0"a": 1}', "invisible", 1, 2],
+  ['{"a":\u200b1}', "invisible", 1, 6],
   ["[1, // note\n2]", "comment", 1, 5],
   ["[True]", "badLiteral", 1, 2],
   ["[\n012]", "badNumber", 2, 1],
@@ -154,6 +156,10 @@ test("decodes UTF-8 and marked UTF-16, and refuses other bytes", () => {
   expect(decodeText(new TextEncoder().encode('"é"'))).toBe('"é"');
   expect(decodeText(new Uint8Array([0xff, 0xfe, 0x31, 0]))).toBe("1");
   expect(decodeText(new Uint8Array([0xfe, 0xff, 0, 0x31]))).toBe("1");
+  // Without a mark, the zero byte of the first character is enough.
+  expect(decodeText(new Uint8Array([0x7b, 0, 0x7d, 0]))).toBe("{}");
+  expect(decodeText(new Uint8Array([0, 0x7b, 0, 0x7d]))).toBe("{}");
+  expect(decodeText(new Uint8Array())).toBe("");
   expect(() => decodeText(new Uint8Array([0x22, 0xe9, 0x22]))).toThrow("encoding");
 });
 

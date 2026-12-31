@@ -49,6 +49,8 @@ export const en: Dictionary<typeof fr> = {
     expectedComma: "A comma, or the closing bracket or brace, is missing.",
     expectedColon: "The colon after the property name is missing.",
     expectedKey: "A property name in double quotation marks was expected.",
+    invisible:
+      "Invisible character here, often copied from a chat or an email. Remove it, or replace it with an ordinary space.",
     wrongQuote: 'JSON only accepts straight double quotation marks ("). Replace this one.',
     comment: "JSON does not accept comments. Remove this one.",
     badLiteral: "Unknown word. Write true, false or null in lowercase, or put the text in quotes.",

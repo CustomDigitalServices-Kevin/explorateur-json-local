@@ -47,7 +47,9 @@ async function readFile(file: File) {
   } catch {
     throw new JsonError("unreadable");
   }
-  return decodeText(new Uint8Array(buffer));
+  const text = decodeText(new Uint8Array(buffer));
+  if (!text.trim()) throw new JsonError("empty");
+  return text;
 }
 
 /** An edit can remove the selected value: fall back to the root. */
@@ -90,7 +92,7 @@ export function useDocument() {
     text,
     large: text.length > TEXT_AREA_LIMIT,
     working: outcome.text !== text,
-    error: fileError ?? (text.trim() ? outcome.error : null),
+    error: fileError ?? (text.trim() && outcome.text.trim() ? outcome.error : null),
     parsed: outcome.parsed,
     errorText: outcome.text,
     tree,
