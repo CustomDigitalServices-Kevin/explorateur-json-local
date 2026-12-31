@@ -156,6 +156,9 @@ export const fr = {
     copy: "Copier le schéma",
     download: "Télécharger le schéma",
     file: "schema.json",
+    tolerant: "Schéma tolérant : accepter null, les propriétés absentes et les décimaux",
+    tolerantNote:
+      "Aucune propriété n'est obligatoire, null est accepté partout et un entier peut devenir décimal. L'action échoue encore si une valeur change de type, par exemple un texte à la place d'un nombre.",
   },
   table: {
     caption: "{rows} lignes, {columns} colonnes",

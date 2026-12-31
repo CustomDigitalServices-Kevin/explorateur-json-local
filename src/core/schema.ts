@@ -49,6 +49,16 @@ function describeTypes(shape: Shape): JsonNode {
   return types.length > 1 ? { kind: "array", items: types.map(text) } : text(only);
 }
 
+/** Accepts what a later answer often changes: a decimal, a null, an absent property. */
+function loosen(shape: Shape) {
+  if (shape.types.delete("integer")) shape.types.add("number");
+  shape.types.add("null");
+  for (const { shape: property } of shape.properties.values()) loosen(property);
+  // No property is seen in every object any more, so none is required.
+  shape.objects++;
+  if (shape.items) loosen(shape.items);
+}
+
 function describe(shape: Shape): JsonNode {
   // Only null in the sample: the real type is unknown, so accept anything.
   if (shape.types.size === 1 && shape.types.has("null")) return object([]);
@@ -68,8 +78,9 @@ function describe(shape: Shape): JsonNode {
 }
 
 /** Schema for the "Parse JSON" action. A tree, so that any property name is safe. */
-export function inferSchema(node: JsonNode): JsonNode {
+export function inferSchema(node: JsonNode, tolerant = false): JsonNode {
   const shape = createShape();
   observe(shape, node);
+  if (tolerant) loosen(shape);
   return describe(shape);
 }

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { formatJson } from "../core/format";
 import type { JsonNode } from "../core/model";
 import { inferSchema } from "../core/schema";
@@ -10,10 +10,22 @@ const SHOWN = 20_000;
 
 export function SchemaView({ node }: { node: JsonNode }) {
   const { t } = useLocale();
-  const schema = useMemo(() => formatJson(inferSchema(node)), [node]);
+  const [tolerant, setTolerant] = useState(false);
+  const schema = useMemo(() => formatJson(inferSchema(node, tolerant)), [node, tolerant]);
   return (
     <>
-      <p className="hint">{t.schema.note}</p>
+      <label className="check">
+        <input
+          type="checkbox"
+          data-testid="tolerant"
+          checked={tolerant}
+          onChange={(event) => {
+            setTolerant(event.target.checked);
+          }}
+        />
+        {t.schema.tolerant}
+      </label>
+      <p className="hint">{tolerant ? t.schema.tolerantNote : t.schema.note}</p>
       <div className="actions">
         <CopyButton text={schema} testId="copy-schema" label={t.schema.copy} />
         <button

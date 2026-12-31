@@ -155,6 +155,9 @@ export const en: Dictionary<typeof fr> = {
     copy: "Copy the schema",
     download: "Download the schema",
     file: "schema.json",
+    tolerant: "Tolerant schema: accept null, absent properties and decimals",
+    tolerantNote:
+      "No property is required, null is accepted everywhere and an integer can become a decimal. The action still fails when a value changes type, such as a text instead of a number.",
   },
   table: {
     caption: "{rows} rows, {columns} columns",

@@ -3,8 +3,8 @@ import { formatJson } from "./format";
 import { parseJson } from "./parse";
 import { inferSchema } from "./schema";
 
-function schema(text: string): unknown {
-  return JSON.parse(formatJson(inferSchema(parseJson(text).root)));
+function schema(text: string, tolerant = false): unknown {
+  return JSON.parse(formatJson(inferSchema(parseJson(text).root, tolerant)));
 }
 
 /** Independent check: the subset of JSON Schema that the tool writes, read as the standard says. */
@@ -101,4 +101,28 @@ test.each([
   "null",
 ])("each schema accepts its own sample %#", (text) => {
   expect(accepts(schema(text), JSON.parse(text))).toBe(true);
+  expect(accepts(schema(text, true), JSON.parse(text))).toBe(true);
+});
+
+test("a tolerant schema accepts decimals, nulls and absent properties, not another type", () => {
+  const result = schema('{"value":[{"prix":10,"nom":"A","vide":null}],"total":1}', true);
+  expect(result).toEqual({
+    type: ["object", "null"],
+    properties: {
+      value: {
+        type: ["array", "null"],
+        items: {
+          type: ["object", "null"],
+          properties: {
+            prix: { type: ["number", "null"] },
+            nom: { type: ["string", "null"] },
+            vide: {},
+          },
+        },
+      },
+      total: { type: ["number", "null"] },
+    },
+  });
+  expect(accepts(result, { value: [{ prix: 10.5 }, { nom: null }, null] })).toBe(true);
+  expect(accepts(result, { value: [{ prix: "10" }] })).toBe(false);
 });
