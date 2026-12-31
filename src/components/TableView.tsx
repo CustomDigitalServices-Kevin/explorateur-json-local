@@ -68,10 +68,14 @@ function Grid({ table }: { table: Table }) {
   );
 }
 
+function format({ table }: ReturnType<typeof useLocale>["t"]) {
+  return { separator: table.separator, decimal: table.decimal, itemHeader: table.item };
+}
+
 export function TableView({ node }: { node: JsonNode }) {
   const { t } = useLocale();
   const table = useMemo(() => buildTable(node), [node]);
-  const copied = useMemo(() => writeTable(table, "\t", t.table.item), [table, t]);
+  const copied = useMemo(() => writeTable(table, { ...format(t), separator: "\t" }), [table, t]);
   if (table.rows.length === 0) return <p data-testid="table-empty">{t.table.empty}</p>;
   const limited = table.rows.length > SHOWN_ROWS || table.columns.length > SHOWN_COLUMNS;
   return (
@@ -81,7 +85,7 @@ export function TableView({ node }: { node: JsonNode }) {
         <button
           data-testid="download-table"
           onClick={() => {
-            const csv = writeTable(table, t.table.separator, t.table.item);
+            const csv = writeTable(table, format(t));
             // The mark makes Excel read the file as UTF-8.
             downloadText(t.table.file, "\ufeff" + csv, "text/csv");
           }}

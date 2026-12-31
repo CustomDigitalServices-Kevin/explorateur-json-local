@@ -33,7 +33,8 @@ l'interface dans `localStorage`. La politique de sécurité de la page bloque to
 - Le schéma décrit l'exemple fourni. Le schéma tolérant accepte aussi null, les propriétés absentes et les
   décimaux, mais une valeur qui change de type fait échouer Parse JSON.
 - Le tableau garde 200 colonnes au plus. Dans la copie et le CSV, une propriété absente et une valeur
-  null donnent une cellule vide, et un texte qui ressemble à une formule reçoit une apostrophe.
+  null donnent une cellule vide, et un texte qui ressemble à une formule reçoit une apostrophe. En français,
+  les décimales sont écrites avec une virgule : un Excel français lirait `1.5` comme un texte.
 - Les expressions ont été évaluées avec le moteur Logic Apps de Microsoft exécuté en local, pas dans le
   service Power Automate. [Le détail des sources](docs/sources.md) dit ce qui reste non prouvé.
 

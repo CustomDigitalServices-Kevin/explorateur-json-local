@@ -13,7 +13,9 @@ test("FICHE: adresse absente et valeur nulle restent distinctes dans le tableau"
   expect(table.columns).toEqual(["nom", "adresse"]);
   expect(rowCells(table, 0)[1]).toEqual({ kind: "null" });
   expect(rowCells(table, 1)[1]).toBeNull();
-  expect(writeTable(table, ";", "valeur")).toBe("nom;adresse\r\nA;\r\nB;\r\n");
+  expect(writeTable(table, { separator: ";", decimal: ".", itemHeader: "valeur" })).toBe(
+    "nom;adresse\r\nA;\r\nB;\r\n",
+  );
 });
 
 test("FICHE: liste vide, un tableau sans colonne ni ligne", () => {
@@ -23,7 +25,7 @@ test("FICHE: liste vide, un tableau sans colonne ni ligne", () => {
 test("writes mixed items, nested values, big numbers and quoted fields", () => {
   const table = buildTable(node('[{"id":9007199254740993,"o":{"x":[1]}},"a;b",{"id":-5}]'));
   expect(table.columns).toEqual(["id", "o", null]);
-  expect(writeTable(table, ";", "valeur")).toBe(
+  expect(writeTable(table, { separator: ";", decimal: ".", itemHeader: "valeur" })).toBe(
     'id;o;valeur\r\n9007199254740993;"{""x"":[1]}";\r\n;;"a;b"\r\n-5;;\r\n',
   );
   expect(cellText({ kind: "boolean", value: false })).toBe("false");
@@ -31,7 +33,9 @@ test("writes mixed items, nested values, big numbers and quoted fields", () => {
 
 test("neutralizes text that a spreadsheet would run as a formula", () => {
   const table = buildTable(node('[{"=h":"=1+1"},{"=h":"@x"},{"=h":"a=b"}]'));
-  expect(writeTable(table, ",", "value")).toBe("'=h\r\n'=1+1\r\n'@x\r\na=b\r\n");
+  expect(writeTable(table, { separator: ",", decimal: ".", itemHeader: "value" })).toBe(
+    "'=h\r\n'=1+1\r\n'@x\r\na=b\r\n",
+  );
 });
 
 test("limits the columns and counts the others", () => {
@@ -107,9 +111,22 @@ test("stops at the result limit and says so", () => {
 });
 
 test("keeps a row whose only cell is empty, and names apart a value and a property", () => {
-  const write = (text: string) => writeTable(buildTable(parseJson(text).root), ";", "valeur");
+  const write = (text: string) =>
+    writeTable(buildTable(parseJson(text).root), {
+      separator: ";",
+      decimal: ".",
+      itemHeader: "valeur",
+    });
   // A blank line would be skipped by the spreadsheet or the next reader.
   expect(write('[{"a":"x"},{"a":null},{"a":""},{"b":1}]')).toBe("a;b\r\nx;\r\n;\r\n;\r\n;1\r\n");
   expect(write('[{"a":"x"},{"a":null},{}]')).toBe('a\r\nx\r\n""\r\n""\r\n');
   expect(write('[1,{"valeur":2}]')).toBe("valeur (2);valeur\r\n1;\r\n;2\r\n");
+});
+
+test("writes decimals as the spreadsheet of the language reads them", () => {
+  const table = buildTable(
+    node('[{"n":1.5,"t":"1.5","o":{"x":2.5}},{"n":-3.25e2,"t":"","o":null}]'),
+  );
+  const format = { separator: ";", decimal: ",", itemHeader: "valeur" };
+  expect(writeTable(table, format)).toBe('n;t;o\r\n1,5;1.5;"{""x"":2.5}"\r\n-3,25e2;;\r\n');
 });

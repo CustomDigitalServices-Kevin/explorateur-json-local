@@ -179,3 +179,4 @@ export const en: Dictionary<typeof fr> = {
     file: "table.csv",
   },
 };
+    decimal: ".",

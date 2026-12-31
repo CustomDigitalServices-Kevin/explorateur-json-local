@@ -67,14 +67,24 @@ export function itemColumn(table: Table, base: string) {
   return name;
 }
 
-/** Separated text for a spreadsheet. Numbers keep their original text. */
-export function writeTable(table: Table, separator: string, itemHeader: string) {
+export interface TableFormat {
+  separator: string;
+  /** A French spreadsheet reads "1.5" as a text and "1,5" as a number. */
+  decimal: string;
+  itemHeader: string;
+}
+
+/** Separated text for a spreadsheet. Numbers keep all their digits. */
+export function writeTable(table: Table, { separator, decimal, itemHeader }: TableFormat) {
   const item = itemColumn(table, itemHeader);
   const header = table.columns.map((name) => field(protect(name ?? item), separator));
   const lines = table.rows.map((_, index) =>
     rowCells(table, index).map((cell) => {
       const value = cellText(cell);
-      return field(cell?.kind === "number" ? value : protect(value), separator);
+      return field(
+        cell?.kind === "number" ? value.replace(".", decimal) : protect(value),
+        separator,
+      );
     }),
   );
   // Quotes keep a row whose only cell is empty: a blank line would be skipped.
