@@ -93,7 +93,12 @@ test("FICHE: adresse absente, liste vide et apostrophe", async ({ page }) => {
   await check.fill("body('HTTP')?['value']?[1]?['adresse']?['ville']");
   await expect(page.getByTestId("check-result")).toContainText("renvoie null");
   await check.fill("body('HTTP')?['value']?['adresse']");
-  await expect(page.getByTestId("check-result")).toContainText("pas prouvé");
+  await expect(page.getByTestId("check-result")).toContainText(
+    "même avec un point d'interrogation",
+  );
+  // The engine ignores the case of a name when no exact name exists.
+  await check.fill("body('HTTP')?['VALUE']?[0]?.Client");
+  await expect(page.getByTestId("check-result")).toContainText("La valeur existe");
   await check.fill("outputs('HTTP')?['body/value']");
   await expect(page.getByTestId("check-result")).toContainText("La valeur existe");
   await check.fill("body('HTTP')['value'][1]['adresse']");
@@ -174,6 +179,26 @@ test("opens files, keeps a large one out of the text area and pages long lists",
     .toBe(true);
   await expect(page.getByTestId("expression")).toHaveText("body('HTTP')?[19999]?['nom']");
   expect(JSON.parse(await downloaded(page, "download"))).toEqual(items);
+});
+
+test("reads JSON held in a text and offers a tolerant schema", async ({ page }) => {
+  await openApp(page);
+  await page.getByTestId("input").fill('{"payload":"{\\"id\\":7}","prix":10,"nom":"A"}');
+  await page.getByRole("treeitem", { name: /^payload/ }).click();
+  await expect(page.getByTestId("json")).toHaveText("json(body('HTTP')?['payload'])");
+  await accessible(page);
+  await page.getByRole("treeitem", { name: /^nom/ }).click();
+  await expect(page.getByTestId("embedded")).toHaveCount(0);
+  await page.getByRole("treeitem").first().click();
+  await page.getByTestId("view-schema").click();
+  await expect(page.getByTestId("schema")).toContainText('"required"');
+  await page.getByTestId("tolerant").check();
+  await expect(page.getByTestId("schema")).not.toContainText('"required"');
+  await expect(page.getByTestId("schema")).toContainText('"number",');
+  const schema: unknown = JSON.parse(await downloaded(page, "download-schema"));
+  expect(schema).toMatchObject({ properties: { prix: { type: ["number", "null"] } } });
+  await accessible(page);
+  await fits(page);
 });
 
 test("opens a dropped file", async ({ page }) => {

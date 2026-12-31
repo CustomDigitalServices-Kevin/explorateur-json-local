@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { holdsJson } from "../core/embedded";
 import {
   MAX_EXPRESSION,
   loopDepth,
@@ -8,9 +9,10 @@ import {
   type LoopPlan,
   type Source,
 } from "../core/expression";
-import type { Located } from "../core/model";
+import type { JsonNode, Located } from "../core/model";
 import { fill } from "../i18n/fill";
 import { useLocale } from "../i18n/context";
+import { CopyButton } from "../ui/CopyButton";
 import { Code } from "./Code";
 
 function LoopFields({ plan, emptyList }: { plan: LoopPlan; emptyList: boolean }) {
@@ -91,6 +93,20 @@ function Loops({ source, selection }: { source: Source; selection: Located }) {
   );
 }
 
+/** APIs and Power Apps often send JSON as a text: the flow must read it with json() first. */
+function EmbeddedJson({ node, expression }: { node: JsonNode; expression: string }) {
+  const { t } = useLocale();
+  const embedded = useMemo(() => holdsJson(node), [node]);
+  if (!embedded || node.kind !== "string") return null;
+  return (
+    <div data-testid="embedded">
+      <Code label={t.result.embedded} text={`json(${expression})`} testId="json" />
+      <p className="hint">{t.result.embeddedNote}</p>
+      <CopyButton text={node.value} testId="copy-embedded" label={t.result.embeddedCopy} />
+    </div>
+  );
+}
+
 export function ExpressionView({ source, selection }: { source: Source; selection: Located }) {
   const { t } = useLocale();
   const expression = pathExpression(source, selection.path);
@@ -109,6 +125,7 @@ export function ExpressionView({ source, selection }: { source: Source; selectio
           />
         </>
       )}
+      <EmbeddedJson node={selection.node} expression={expression} />
       <Loops source={source} selection={selection} />
     </>
   );

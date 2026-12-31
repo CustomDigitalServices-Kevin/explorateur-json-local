@@ -129,6 +129,10 @@ export const en: Dictionary<typeof fr> = {
     nullNote: "The value is null in this sample. For a replacement value:",
     fallback: "Expression with a replacement value",
     fallbackText: "to define",
+    embedded: "This text holds JSON: expression to read it",
+    embeddedNote:
+      "Add the steps after the parenthesis, such as ?['id']. To explore this content, copy it and paste it in step 1.",
+    embeddedCopy: "Copy the content of the text",
   },
   loop: {
     heading: "For each item of the list",

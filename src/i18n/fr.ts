@@ -130,6 +130,10 @@ export const fr = {
     nullNote: "La valeur est null dans cet exemple. Pour une valeur de remplacement :",
     fallback: "Expression avec valeur de remplacement",
     fallbackText: "à définir",
+    embedded: "Ce texte contient du JSON : expression pour le lire",
+    embeddedNote:
+      "Ajoutez les étapes après la parenthèse, par exemple ?['id']. Pour explorer ce contenu, copiez-le puis collez-le à l'étape 1.",
+    embeddedCopy: "Copier le contenu du texte",
   },
   loop: {
     heading: "Pour chaque élément de la liste",
