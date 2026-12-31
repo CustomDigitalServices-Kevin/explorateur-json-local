@@ -60,7 +60,7 @@ function fold(text: string) {
   const composed = /[^\0-\x7f]/.test(text) ? compose(text) : text;
   return composed.replace(/[^\0-\x7f]|[a-z]+/g, (part) => {
     const upper = part.toUpperCase();
-    return upper.length !== part.length || (part > "z" && upper < "\x7f") ? part : upper;
+    return upper.length !== part.length || (part > "\x7f" && upper < "\x7f") ? part : upper;
   });
 }
 

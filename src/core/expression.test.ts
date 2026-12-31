@@ -179,6 +179,14 @@ test("reads the body/property form of the designer", () => {
   expect(check("outputs('X')['body/z']")).toEqual({ status: "fails", at: "['body/z']" });
 });
 
+test("ignores the case of every letter", () => {
+  for (const name of ["zone", "abcdefghijklmnopqrstuvwxyz", "éàü", "œuvre"]) {
+    const { root } = parseJson(JSON.stringify({ [name]: 1 }));
+    const expression = `body('X')?['${name.toUpperCase()}']`;
+    expect(checkExpression(expression, root, "body").status, name).toBe("found");
+  }
+});
+
 test("names the step that stops the flow, with or without a question mark", () => {
   const { root } = parseJson('{"value":[{"name":"a"}],"text":"t","none":null,"o":{}}');
   const check = (path: string) => checkExpression("body('X')" + path, root, "body");
