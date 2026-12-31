@@ -35,6 +35,8 @@ l'interface dans `localStorage`. La politique de sécurité de la page bloque to
 - Le tableau garde 200 colonnes au plus. Dans la copie et le CSV, une propriété absente et une valeur
   null donnent une cellule vide, et un texte qui ressemble à une formule reçoit une apostrophe. En français,
   les décimales sont écrites avec une virgule : un Excel français lirait `1.5` comme un texte.
+- Excel retire les zéros en tête d'un code comme `00123` quand il ouvre un CSV. Pour les garder, passez par
+  Données, À partir d'un fichier texte/CSV, et choisissez le type Texte.
 - Les expressions ont été évaluées avec le moteur Logic Apps de Microsoft exécuté en local, pas dans le
   service Power Automate. [Le détail des sources](docs/sources.md) dit ce qui reste non prouvé.
 
@@ -85,6 +87,8 @@ language in `localStorage`. The security policy of the page blocks every network
   but a value that changes type makes Parse JSON fail.
 - The table keeps 200 columns at most. In the copy and the CSV, an absent property and a null value give
   an empty cell, and text that looks like a formula gets an apostrophe.
+- Excel removes the leading zeros of a code such as `00123` when it opens a CSV. To keep them, use Data,
+  From Text/CSV, and choose the Text type.
 - The expressions were evaluated with Microsoft's Logic Apps engine running locally, not in the Power
   Automate service. [The sources](docs/sources.md) say what is not proven.
 
