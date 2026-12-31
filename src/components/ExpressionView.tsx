@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { holdsJson } from "../core/embedded";
 import {
   MAX_EXPRESSION,
+  isRepeated,
   loopDepth,
   MAX_FIELDS,
   loopNames,
@@ -14,7 +15,9 @@ import { listIssues } from "../core/lists";
 import type { JsonNode, Located } from "../core/model";
 import { fill } from "../i18n/fill";
 import { useLocale } from "../i18n/context";
+import type { DraftProps } from "../ui/draft";
 import { CopyButton } from "../ui/CopyButton";
+import { NameWarnings } from "./SourceFields";
 import { Code } from "./Code";
 
 function LoopFields({ plan, node }: { plan: LoopPlan; node: JsonNode }) {
@@ -29,7 +32,11 @@ function LoopFields({ plan, node }: { plan: LoopPlan; node: JsonNode }) {
         testId="loop-value"
       />
       {embedded && (
-        <Code label={t.result.embedded} text={`json(${plan.value})`} testId="loop-json" />
+        <Code
+          label={t.result.embedded}
+          text={`if(empty(${plan.value}), null, json(${plan.value}))`}
+          testId="loop-json"
+        />
       )}
       {emptyList && <p className="warning">{t.loop.empty}</p>}
       {plan.fields.length > 0 && (
@@ -76,15 +83,15 @@ function LoopWarnings({ root, selection }: { root: JsonNode; selection: Located 
   );
 }
 
-interface Props {
+interface Props extends DraftProps {
   root: JsonNode;
   source: Source;
   selection: Located;
 }
 
-function Loops({ root, source, selection }: Props) {
+function Loops({ root, source, selection, draft, onDraft }: Props) {
   const { t } = useLocale();
-  const [custom, setCustom] = useState<readonly string[]>([]);
+  const custom = draft.loops;
   const count = loopDepth(selection.path, selection.node);
   const names = loopNames(custom, t.loop.base, count);
   const plan = planLoops(source, selection.path, selection.node, names);
@@ -105,10 +112,12 @@ function Loops({ root, source, selection }: Props) {
               onChange={(event) => {
                 const next = Array.from({ length: count }, (_, index) => custom[index] ?? "");
                 next[level] = event.target.value;
-                setCustom(next);
+                onDraft({ loops: next });
               }}
             />
           </label>
+          <NameWarnings action={name} />
+          {isRepeated(names, level) && <p className="warning">{t.loop.repeated}</p>}
           <Code
             label={fill(t.loop.input, { name })}
             text={input}
@@ -136,7 +145,7 @@ function EmbeddedJson({ node, expression }: { node: JsonNode; expression: string
   );
 }
 
-export function ExpressionView({ root, source, selection }: Props) {
+export function ExpressionView({ root, source, selection, ...draft }: Props) {
   const { t } = useLocale();
   const expression = pathExpression(source, selection.path);
   return (
@@ -155,7 +164,7 @@ export function ExpressionView({ root, source, selection }: Props) {
         </>
       )}
       <EmbeddedJson node={selection.node} expression={expression} />
-      <Loops root={root} source={source} selection={selection} />
+      <Loops root={root} source={source} selection={selection} {...draft} />
     </>
   );
 }

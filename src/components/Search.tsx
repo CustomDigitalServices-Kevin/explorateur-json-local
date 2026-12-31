@@ -1,10 +1,11 @@
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useMemo } from "react";
 import { accessors } from "../core/expression";
 import { locate, type Address, type JsonNode } from "../core/model";
 import { rowId } from "../core/tree";
 import { search, type SearchScope } from "../core/search";
 import { fill } from "../i18n/fill";
 import { useLocale } from "../i18n/context";
+import type { DraftProps } from "../ui/draft";
 import type { DocumentSession } from "../ui/useDocument";
 import { describeNode } from "./describe";
 
@@ -41,10 +42,14 @@ function Results({ session, root, results }: ResultsProps) {
   );
 }
 
-export function Search({ session, root }: { session: DocumentSession; root: JsonNode }) {
+interface Props extends DraftProps {
+  session: DocumentSession;
+  root: JsonNode;
+}
+
+export function Search({ session, root, draft, onDraft }: Props) {
   const { t } = useLocale();
-  const [query, setQuery] = useState("");
-  const [scope, setScope] = useState<SearchScope>("all");
+  const { query, scope } = draft;
   const deferred = useDeferredValue(query);
   const { results, more } = useMemo(() => search(root, deferred, scope), [root, deferred, scope]);
   const message = more ? t.search.more : results.length > 0 ? t.search.count : t.search.none;
@@ -59,7 +64,7 @@ export function Search({ session, root }: { session: DocumentSession; root: Json
             autoComplete="off"
             value={query}
             onChange={(event) => {
-              setQuery(event.target.value);
+              onDraft({ query: event.target.value });
             }}
           />
         </label>
@@ -69,7 +74,7 @@ export function Search({ session, root }: { session: DocumentSession; root: Json
             data-testid="scope"
             value={scope}
             onChange={(event) => {
-              setScope(SCOPES.find((item) => item === event.target.value) ?? "all");
+              onDraft({ scope: SCOPES.find((item) => item === event.target.value) ?? "all" });
             }}
           >
             {SCOPES.map((item) => (

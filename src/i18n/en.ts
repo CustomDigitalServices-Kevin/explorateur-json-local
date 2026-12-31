@@ -111,6 +111,9 @@ export const en: Dictionary<typeof fr> = {
     trigger: "Trigger of the flow: triggerBody()",
     action: "Name of the action in the flow",
     reference: "Name used in expressions: {name}",
+    envelope:
+      "This JSON looks like the whole outputs of the action (statusCode, headers, body). The expressions below already start from the body: keep only the body part.",
+    keepBody: "Keep only the body",
     empty: "Enter the action name as shown in the flow.",
     tooLong: "An action name has 80 characters at most.",
     refused:
@@ -139,6 +142,8 @@ export const en: Dictionary<typeof fr> = {
     embeddedCopy: "Copy the content of the text",
   },
   loop: {
+    repeated:
+      "Two loops have the same name: items() would read the wrong one. Give each its own name.",
     mixed:
       "The items of this list do not all have the same shape: reading a property on a text, a number or a list stops the flow. Filter the list first.",
     noList:

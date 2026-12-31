@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { decodeText } from "../core/decode";
 import { JsonError } from "../core/errors";
-import { limits, locate, type Address, type JsonNode } from "../core/model";
+import { findAddress, limits, locate, type Address, type JsonNode, type Path } from "../core/model";
 import { normalizeInput, parseJsonInSlices, type ParsedJson } from "../core/parse";
 import { initialTree, reveal, setOpen, type TreeState } from "../core/tree";
 
@@ -52,22 +52,32 @@ async function readFile(file: File) {
   return text;
 }
 
-/** An edit can remove the selected value: fall back to the root. */
-function useSelection(root: JsonNode | null, address: Address) {
-  return useMemo(
-    () => root && (locate(root, address) ?? { node: root, path: [], hidden: false }),
-    [root, address],
-  );
+interface Target {
+  address: Address;
+  /** Null when the document was not read yet. */
+  path: Path | null;
+}
+
+/** An edit can move the selected value, or remove it: follow its path, else fall back to the root. */
+function resolve(root: JsonNode, { address, path }: Target) {
+  const here = locate(root, address);
+  const same = !path || JSON.stringify(here?.path) === JSON.stringify(path);
+  if (here && same) return { address, selection: here };
+  const moved = (path && findAddress(root, path)) ?? [];
+  return { address: moved, selection: locate(root, moved) };
 }
 
 export function useDocument() {
   const [text, setText] = useState("");
   const [fileError, setFileError] = useState<JsonError | null>(null);
   const [tree, setTree] = useState<TreeState>(initialTree);
-  const [address, setAddress] = useState<Address>([]);
+  const [target, setTarget] = useState<Target>({ address: [], path: null });
   const outcome = useParsed(text);
   const root = outcome.parsed?.root ?? null;
-  const selection = useSelection(root, address);
+  const { address, selection } = useMemo(
+    () => (root ? resolve(root, target) : { address: [], selection: null }),
+    [root, target],
+  );
 
   function edit(next: string) {
     setFileError(null);
@@ -75,7 +85,7 @@ export function useDocument() {
   }
   function load(next: string, selected: Address = []) {
     edit(normalizeInput(next));
-    setAddress(selected);
+    setTarget({ address: selected, path: null });
     setTree(setOpen(reveal(initialTree, selected), selected.join(".") || "root", true));
   }
   function openFile(file: File) {
@@ -84,9 +94,12 @@ export function useDocument() {
       setFileError(error);
     });
   }
-  function show(target: Address) {
-    setTree((state) => reveal(state, target));
-    setAddress(target);
+  function select(next: Address) {
+    setTarget({ address: next, path: (root && locate(root, next)?.path) ?? null });
+  }
+  function show(next: Address) {
+    setTree((state) => reveal(state, next));
+    select(next);
   }
   return {
     text,
@@ -97,9 +110,9 @@ export function useDocument() {
     errorText: outcome.text,
     tree,
     setTree,
-    address: selection?.path.length === 0 ? [] : address,
+    address,
     selection,
-    select: setAddress,
+    select,
     show,
     edit,
     load,

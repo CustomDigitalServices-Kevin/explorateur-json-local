@@ -63,12 +63,30 @@ export interface LoopPlan {
   first: string | null;
 }
 
+/** Action names are unique whatever their case. */
+function comparable(name: string) {
+  return toReference(name).toUpperCase();
+}
+
 /** Each loop gets its own name, or items() could not tell them apart. */
 export function loopNames(custom: readonly string[], base: string, count: number) {
+  const taken = new Set(custom.map((name) => comparable(name)));
   return Array.from({ length: count }, (_, level) => {
-    const name = custom[level] ?? "";
-    return name.trim() ? name : level === 0 ? base : base + " " + String(level + 1);
+    const typed = custom[level] ?? "";
+    if (typed.trim()) return typed;
+    const numbered = (number: number) => (number > 1 ? `${base} ${String(number)}` : base);
+    let number = level + 1;
+    while (taken.has(comparable(numbered(number)))) number++;
+    const name = numbered(number);
+    taken.add(comparable(name));
+    return name;
   });
+}
+
+/** True when another loop has the same name: items() would read the wrong one. */
+export function isRepeated(names: readonly string[], level: number) {
+  const name = comparable(names[level] ?? "");
+  return names.some((other, index) => index !== level && comparable(other) === name);
 }
 
 /** More properties than this are not listed. */

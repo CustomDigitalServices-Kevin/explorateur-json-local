@@ -4,6 +4,7 @@ import { losesPrecision } from "../core/format";
 import { locate, type Address, type JsonNode, type Located } from "../core/model";
 import { tablePath } from "../core/table";
 import { useLocale } from "../i18n/context";
+import type { DraftProps } from "../ui/draft";
 import { describeNode } from "./describe";
 import { ExpressionView } from "./ExpressionView";
 import { SchemaView } from "./SchemaView";
@@ -35,7 +36,7 @@ function Selected({ selection }: { selection: Located }) {
   );
 }
 
-function NearestTable({ root, selection, address }: Omit<Props, "source">) {
+function NearestTable({ root, selection, address }: Omit<Props, "source" | keyof DraftProps>) {
   const node = useMemo(() => {
     // By address: with a repeated key, the path would lead to another value.
     const { length } = tablePath(root, selection.path, selection.node);
@@ -44,14 +45,14 @@ function NearestTable({ root, selection, address }: Omit<Props, "source">) {
   return <TableView node={selection.node.kind === "array" ? selection.node : node} />;
 }
 
-interface Props {
+interface Props extends DraftProps {
   root: JsonNode;
   source: Source;
   selection: Located;
   address: Address;
 }
 
-export function Result({ root, source, selection, address }: Props) {
+export function Result({ root, source, selection, address, ...draft }: Props) {
   const { t } = useLocale();
   const [view, setView] = useState<View>("expression");
   return (
@@ -72,7 +73,7 @@ export function Result({ root, source, selection, address }: Props) {
         ))}
       </div>
       {view === "expression" && (
-        <ExpressionView root={root} source={source} selection={selection} />
+        <ExpressionView root={root} source={source} selection={selection} {...draft} />
       )}
       {view === "schema" && <SchemaView node={selection.node} />}
       {view === "table" && <NearestTable root={root} selection={selection} address={address} />}

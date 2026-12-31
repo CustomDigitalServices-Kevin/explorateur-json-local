@@ -112,6 +112,9 @@ export const fr = {
     trigger: "Déclencheur du flux : triggerBody()",
     action: "Nom de l'action dans le flux",
     reference: "Nom utilisé dans les expressions : {name}",
+    envelope:
+      "Ce JSON ressemble aux sorties complètes de l'action (statusCode, headers, body). Les expressions ci-dessous partent déjà du corps : gardez seulement la partie body.",
+    keepBody: "Garder seulement le corps",
     empty: "Indiquez le nom de l'action, tel qu'il est affiché dans le flux.",
     tooLong: "Un nom d'action compte 80 caractères au plus.",
     refused:
@@ -140,6 +143,8 @@ export const fr = {
     embeddedCopy: "Copier le contenu du texte",
   },
   loop: {
+    repeated:
+      "Deux boucles portent le même nom : items() lirait la mauvaise. Donnez un nom différent à chacune.",
     mixed:
       "Tous les éléments de cette liste n'ont pas la même forme : lire une propriété sur un texte, un nombre ou une liste arrête le flux. Filtrez d'abord la liste.",
     noList:
