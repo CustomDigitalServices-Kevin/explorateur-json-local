@@ -12,10 +12,12 @@ import "./tool.css";
 import { EMPTY_DRAFT, type Draft } from "./draft";
 import { useDocument } from "./useDocument";
 
+const DEFAULT_SOURCE: Source = { root: "body", action: "HTTP" };
+
 export function Tool() {
   const { t } = useLocale();
   const session = useDocument();
-  const [source, setSource] = useState<Source>({ root: "body", action: "HTTP" });
+  const [source, setSource] = useState(DEFAULT_SOURCE);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const { parsed, selection } = session;
   const drafts = {
@@ -30,6 +32,7 @@ export function Tool() {
         session={session}
         onClear={() => {
           setDraft(EMPTY_DRAFT);
+          setSource(DEFAULT_SOURCE);
         }}
       />
       {parsed && selection && (

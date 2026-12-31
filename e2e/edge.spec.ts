@@ -85,9 +85,11 @@ test("follows the chosen value in the tree, and clears everything at once", asyn
   await page.getByTestId("view-table").click();
   await page.getByTestId("view-schema").click();
   await expect(page.getByTestId("tolerant")).toBeChecked();
+  await page.getByTestId("action").fill("Mon action");
   await page.getByRole("button", { name: "Vider" }).click();
   await input.fill('{"a":1}');
   await expect(page.getByTestId("check")).toHaveValue("");
+  await expect(page.getByTestId("action")).toHaveValue("HTTP");
   await expect(page.getByTestId("view-expression")).toHaveAttribute("aria-pressed", "true");
 });
 
