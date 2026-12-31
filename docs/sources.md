@@ -17,7 +17,8 @@ documents aléatoires (plus de 14 000 expressions, 1 100 documents avec boucles,
 - `?[0]` sur une liste vide et `first()` d'une liste vide renvoient null.
 - Une propriété lue sur une liste ou un texte, ou un numéro sur un objet, arrête l'expression en erreur,
   même avec `?`.
-- Le nom exact est cherché d'abord, puis un nom qui ne diffère que par la casse.
+- Le nom exact est cherché d'abord, puis un nom qui ne diffère que par la casse, la composition Unicode ou un
+  caractère invisible.
 - `?['a/b']` lit la propriété `a/b` si elle existe, sinon `b` dans `a`. Le chemin n'entre pas dans une liste.
 - Sur une valeur null, une étape avec `?` termine la lecture : les étapes suivantes sont ignorées.
 - `?.cle` et `.cle` sont acceptés comme `?['cle']` et `['cle']`.

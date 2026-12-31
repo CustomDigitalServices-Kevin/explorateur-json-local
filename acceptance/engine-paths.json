@@ -33,9 +33,13 @@
     "it's": 12,
     "a.b": 13,
     "@type": 14,
-    "ıkm": 15,
-    "É": 16,
-    "ß": 17
+    "\u0131km": 15,
+    "\u00c9": 16,
+    "\u00df": 17,
+    "cafe\u0301": 20,
+    "zw\u200bx": 21,
+    "Largeur": 22,
+    "x2y": 23
   },
   "cases": [
     {
@@ -384,9 +388,13 @@
         "it's": 12,
         "a.b": 13,
         "@type": 14,
-        "ıkm": 15,
-        "É": 16,
-        "ß": 17
+        "\u0131km": 15,
+        "\u00c9": 16,
+        "\u00df": 17,
+        "cafe\u0301": 20,
+        "zw\u200bx": 21,
+        "Largeur": 22,
+        "x2y": 23
       }
     },
     {
@@ -424,9 +432,13 @@
         "it's": 12,
         "a.b": 13,
         "@type": 14,
-        "ıkm": 15,
-        "É": 16,
-        "ß": 17
+        "\u0131km": 15,
+        "\u00c9": 16,
+        "\u00df": 17,
+        "cafe\u0301": 20,
+        "zw\u200bx": 21,
+        "Largeur": 22,
+        "x2y": 23
       }
     },
     {
@@ -482,12 +494,28 @@
       "value": null
     },
     {
-      "expression": "body('H')?['é']",
+      "expression": "body('H')?['\u00e9']",
       "value": 16
     },
     {
       "expression": "body('H')?['SS']",
       "value": null
+    },
+    {
+      "expression": "body('H')?['caf\u00e9']",
+      "value": 20
+    },
+    {
+      "expression": "body('H')?['zwx']",
+      "value": 21
+    },
+    {
+      "expression": "body('H')?['\uff2cargeur']",
+      "value": null
+    },
+    {
+      "expression": "body('H')?['x\u00b2y']",
+      "value": 23
     }
   ]
 }

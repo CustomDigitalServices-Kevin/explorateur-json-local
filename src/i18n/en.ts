@@ -84,6 +84,8 @@ export const en: Dictionary<typeof fr> = {
     results: "Search results",
   },
   check: {
+    notBody:
+      "The sample only holds the body of the response: the tool cannot check headers or the status code.",
     label: "Check an expression from your flow",
     placeholder: "body('HTTP')?['value']",
     found: "The value exists in this sample.",

@@ -10,6 +10,8 @@ export type Check =
   /** A property read on a list or a text, or an index on an object. A question mark does not help. */
   | { status: "wrongStep"; at: string }
   | { status: "loop" }
+  /** Headers or status code: the sample only holds the body. */
+  | { status: "notBody" }
   | { status: "syntax" };
 
 interface Step {
@@ -43,9 +45,19 @@ function unwrap(expression: string) {
   return text.startsWith("@") ? text.slice(1) : text;
 }
 
-/** Case and Unicode composition are ignored, one letter for one: "ß" is not "SS", nor "ı" "I". */
+const INVISIBLE = /[\u00ad\u200b-\u200d\u2060\ufeff]/g;
+
+function compose(text: string) {
+  const visible = text.replace(INVISIBLE, "");
+  return visible.replace(/[^\uff00-\uffef]+/g, (part) => part.normalize("NFKC"));
+}
+
+/**
+ * Case, Unicode composition and invisible characters are ignored, one letter for one: "ß" is not
+ * "SS", nor "ı" "I", nor a full-width letter the usual one.
+ */
 function fold(text: string) {
-  const composed = /[^\0-\x7f]/.test(text) ? text.normalize("NFKC") : text;
+  const composed = /[^\0-\x7f]/.test(text) ? compose(text) : text;
   return composed.replace(/[^\0-\x7f]|[a-z]+/g, (part) => {
     const upper = part.toUpperCase();
     return upper.length !== part.length || (part > "z" && upper < "\x7f") ? part : upper;
@@ -121,7 +133,8 @@ export function checkExpression(expression: string, root: JsonNode, kind: RootKi
   if (source === undefined || !steps) return { status: "syntax" };
   const wholeOutput = /^outputs/i.test(source) && kind !== "composed";
   if (!wholeOutput && !/^triggerOutputs/i.test(source)) return walk(root, steps);
-  if (!readsBody(steps[0])) return { status: "syntax" };
+  if (!steps[0]) return { status: "syntax" };
+  if (!readsBody(steps[0])) return { status: "notBody" };
   const check = walk({ kind: "object", members: [{ key: "body", value: root }] }, steps);
   return check.status === "found" ? { ...check, address: check.address.slice(1) } : check;
 }

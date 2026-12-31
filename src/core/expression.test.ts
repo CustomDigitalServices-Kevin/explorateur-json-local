@@ -158,7 +158,7 @@ test("checks expressions pasted from a flow", () => {
   const status = (text: string) => checkExpression(text, root, "body").status;
   expect(status("@{body('X')?['a']}")).toBe("found");
   expect(status("@triggerOutputs()?['body']?['a']")).toBe("found");
-  expect(status("outputs('X')?['other/a']")).toBe("syntax");
+  expect(status("outputs('X')?['other/a']")).toBe("notBody");
   expect(status("outputs('X')")).toBe("syntax");
   expect(status("items('Boucle')?['a']")).toBe("loop");
   expect(status("item()?['a']")).toBe("loop");

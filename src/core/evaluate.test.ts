@@ -20,6 +20,6 @@ function promise(check: Check) {
 test.each(recorded.cases)("agrees with the engine on $expression", ({ expression, ...result }) => {
   const check = checkExpression(expression, root, "body");
   // Headers are not in the sample: the tool says so instead of guessing.
-  if (expression.includes("headers")) expect(check.status).toBe("syntax");
+  if (expression.includes("headers")) expect(check.status).toBe("notBody");
   else expect(promise(check)).toEqual(result);
 });

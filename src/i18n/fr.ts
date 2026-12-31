@@ -85,6 +85,8 @@ export const fr = {
     results: "Résultats de la recherche",
   },
   check: {
+    notBody:
+      "L'exemple ne contient que le corps de la réponse : l'outil ne peut pas vérifier les en-têtes ni le code d'état.",
     label: "Vérifier une expression de votre flux",
     placeholder: "body('HTTP')?['value']",
     found: "La valeur existe dans cet exemple.",
